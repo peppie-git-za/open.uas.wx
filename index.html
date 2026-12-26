@@ -31,6 +31,10 @@
       --text-strong: #f3f4f6;
       --accent: #65e61c;
 
+      /* Fixed mobile chrome above/below the scrollable main area
+         (header + search + status strip + timeline + bottom nav). */
+      --mobile-chrome: 283px;
+
       /* Status colors — single source of truth for every view.
          Light shades: dark text on top (conditions tiles, banner).
          Dark shades: white text on top (table cells, timeline). */
@@ -340,6 +344,7 @@
 
     /* ===== Theming: accent + light/dark ===== */
     .nav-btn.nav-active { color: var(--accent); }
+    .hdr-active { color: var(--accent); }
 
     .btn-accent {
       background: color-mix(in srgb, var(--accent) 82%, black);
@@ -485,7 +490,7 @@
        timeline without scrolling. The grid stretches/shrinks to fill. */
     @media (max-width: 1023.9px) {
       #view-conditions {
-        height: calc(100dvh - 288px - env(safe-area-inset-bottom));
+        height: calc(100dvh - var(--mobile-chrome) - env(safe-area-inset-bottom));
         min-height: 300px;
         display: flex;
         flex-direction: column;
@@ -538,15 +543,30 @@
       .cond-grid { grid-template-columns: repeat(12, 1fr); }
       .cond-tile { min-height: 56px; }
     }
+
+    /* MOBILE: Altitudes tab and Map tab sized to the viewport (no scrolling) */
+    @media (max-width: 1023.9px) {
+      #view-wind, #view-map {
+        height: calc(100dvh - var(--mobile-chrome) - env(safe-area-inset-bottom));
+        min-height: 300px;
+        overflow-y: auto;
+      }
+      #view-wind { padding-bottom: 4px; }
+      .wind-table thead .banner-row th { padding: 3px 6px; font-size: 12px; }
+      .wind-table thead .col-header th { padding: 3px 2px; font-size: 11px; }
+      .wind-table tbody td { height: clamp(17px, 2.9dvh, 27px); font-size: 11.5px; }
+      #btn-toggle-higher { font-size: 10.5px; padding: 2px 10px; }
+      #wind-hour-summary { margin: 4px 2px 0; padding: 5px 8px; }
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Classic Navy Header -->
-    <header class="flex items-center justify-between px-3 py-2 gap-2 shrink-0 relative z-[1400]" style="background: linear-gradient(180deg, #16327d 0%, #0e2156 100%); border-bottom: 1px solid #091538;">
-      <div class="flex items-center gap-2 shrink-0">
+    <!-- Minimal Floating Top Bar -->
+    <header class="flex items-center justify-between px-3 py-1.5 gap-2 shrink-0 relative z-[1400]">
+      <div class="flex items-center gap-1.5 shrink-0">
         <!-- Cute Mini Drone Mascot SVG -->
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none" class="shrink-0" aria-hidden="true">
           <circle cx="7" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
           <circle cx="25" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
           <circle cx="7" cy="24" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
@@ -557,24 +577,24 @@
           <circle cx="18.2" cy="15.2" r="1.6" style="fill:var(--accent)"/>
           <path d="M14 18.2Q16 19.8 18 18.2" style="stroke:var(--accent)" stroke-width="1.3" stroke-linecap="round"/>
         </svg>
-        <span class="text-white font-semibold text-sm lg:text-base tracking-tight">open.uas.wx</span>
+        <span class="text-[13px] lg:text-sm font-semibold tracking-tight" style="color:var(--text-strong)">open.uas.wx</span>
         <span id="live-dot" title="Live data status" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <!-- Daytime / Whole Day Toggle -->
-        <button id="btn-day-toggle" title="Toggle Daytime Only (06:00–20:00) vs Whole Day (24h)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-amber-300 text-xs font-medium transition">
+        <button id="btn-day-toggle" title="Toggle Daytime Only (06:00–20:00) vs Whole Day (24h)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-xs font-medium transition">
           Day
         </button>
 
         <!-- Metric / US Imperial Units Toggle -->
-        <button id="btn-units-toggle" title="Toggle Metric / US Imperial units (°F, mph, miles)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-sky-300 text-xs font-medium transition">
+        <button id="btn-units-toggle" title="Toggle Metric / US Imperial units (°F, mph, miles)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-xs font-medium transition">
           °C
         </button>
 
         <!-- Single Compact Weather Model Dropdown Button -->
         <div class="relative">
-          <button id="btn-model-select" title="Select Weather Model" class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-white text-xs font-medium transition">
+          <button id="btn-model-select" title="Select Weather Model" class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-xs font-medium transition" style="color:var(--text-body)">
             <span id="model-btn-label">Auto</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="6 9 12 15 18 9"/>
@@ -598,14 +618,14 @@
           </div>
         </div>
 
-        <button id="btn-desktop-settings" title="Flight Thresholds & Settings" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+        <button id="btn-desktop-settings" title="Flight Thresholds & Settings" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-xs font-medium transition" style="color:var(--text-body)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
           <span>Thresholds</span>
         </button>
 
-        <button id="btn-refresh" title="Refresh Forecast" class="p-1.5 rounded-md text-white/90 hover:bg-white/15 active:scale-95 transition">
+        <button id="btn-refresh" title="Refresh Forecast" class="p-1.5 rounded-md hover:bg-white/15 active:scale-95 transition" style="color:var(--text-body)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
             <path d="M21 3v5h-5"/>
@@ -810,9 +830,6 @@
               « Show Higher (up to 915m)
             </button>
           </div>
-          <p class="text-[11px] italic text-gray-400 text-center mt-1">
-            AGL: Above ground level · Arrows show direction wind blows TO.
-          </p>
 
           <div id="wind-hour-summary" class="mt-3 mx-1 p-2.5 rounded-lg bg-[var(--surface-2)] border border-zinc-800 flex items-center justify-between text-xs">
             <div class="flex items-center gap-2">
@@ -820,6 +837,29 @@
               <span id="wind-summary-label" class="font-medium text-gray-200">Within thresholds</span>
             </div>
             <span id="wind-summary-meta" class="text-gray-400 text-[11px]"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2b: MOBILE MAP TAB (dedicated full-height view; desktop uses the aside map) -->
+      <section id="view-map" class="hidden w-full pb-3 lg:hidden">
+        <div class="flex flex-col h-full px-2.5 pt-2 gap-2">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="map-search-input" type="text" placeholder="Jump map to city or place..." class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
+            <button id="btn-map-search" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition shrink-0">Find</button>
+            <button id="btn-map-layer" class="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-200 text-xs rounded border border-zinc-700 transition shrink-0">Satellite</button>
+          </div>
+
+          <div id="leaflet-map" style="width: 100%; flex: 1 1 0; min-height: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-soft);"></div>
+
+          <div class="shrink-0 rounded-lg bg-[var(--surface-1)] border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="text-xs text-gray-300 truncate">
+              <div class="font-medium truncate" style="color:var(--text-strong)" id="map-pin-label">Selected Pin</div>
+              <div class="font-mono text-[11px] text-gray-400" id="map-pin-coords">-26.2120, 28.2596</div>
+            </div>
+            <button id="btn-confirm-pin" class="px-3 py-2 btn-accent text-xs font-semibold rounded-lg shrink-0 transition">
+              Use This Location
+            </button>
           </div>
         </div>
       </section>
@@ -1015,36 +1055,6 @@
     </nav>
 
     <!-- MOBILE MAP PIN DROP MODAL -->
-    <div id="map-modal" class="hidden fixed inset-0 z-[2000] bg-black/85 flex items-center justify-center p-2 sm:p-4">
-      <div class="w-full max-w-[500px] bg-[var(--surface-1)] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col">
-        <div class="px-3.5 py-2.5 bg-[#11296b] flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-white">Drop Pin for Forecast Location</h2>
-            <p class="text-[11px] text-blue-200/80">Tap anywhere on the map or drag the pin</p>
-          </div>
-          <button id="btn-close-map" class="text-white/80 hover:text-white text-lg px-2 py-0.5">✕</button>
-        </div>
-
-        <div class="p-2 bg-[var(--surface-2)] border-b border-zinc-800 flex items-center gap-1.5">
-          <input id="map-search-input" type="text" placeholder="Jump map to city or place..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
-          <button id="btn-map-search" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition">Find</button>
-          <button id="btn-map-layer" class="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-200 text-xs rounded border border-zinc-700 transition">Satellite</button>
-        </div>
-
-        <div id="leaflet-map" style="width: 100%; height: 340px;"></div>
-
-        <div class="p-3 bg-[var(--surface-1)] border-t border-zinc-800 flex items-center justify-between gap-2">
-          <div class="text-xs text-gray-300 truncate">
-            <div class="font-medium text-white truncate" id="map-pin-label">Selected Pin</div>
-            <div class="font-mono text-[11px] text-gray-400" id="map-pin-coords">-26.2120, 28.2596</div>
-          </div>
-          <button id="btn-confirm-pin" class="px-4 py-2 btn-accent text-xs font-semibold rounded-lg shrink-0 transition">
-            Use This Location
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- THRESHOLDS, ALTITUDE & UNITS SETTINGS MODAL -->
     <div id="settings-modal" class="hidden fixed inset-0 z-[2000] bg-black/85 flex items-center justify-center p-3">
       <div class="w-full max-w-[440px] bg-[var(--surface-1)] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[88dvh]">
@@ -2014,6 +2024,7 @@
       const unitsBtn = document.getElementById('btn-units-toggle');
       if (unitsBtn) {
         unitsBtn.textContent = imperial ? '°F' : '°C';
+        unitsBtn.classList.toggle('hdr-active', imperial);
         unitsBtn.title = imperial
           ? 'Units: US Imperial (°F, mph, miles) — tap to switch to Metric'
           : 'Units: Metric (°C, km) — tap to switch to US Imperial';
@@ -2455,20 +2466,23 @@
       const vWind = document.getElementById('view-wind');
       const vCompass = document.getElementById('view-compass-aside');
       const vConditions = document.getElementById('view-conditions');
+      const vMap = document.getElementById('view-map');
 
       const nForecast = document.getElementById('nav-forecast');
       const nWind = document.getElementById('nav-wind');
       const nCompass = document.getElementById('nav-compass');
       const nConditions = document.getElementById('nav-conditions');
+      const nMap = document.getElementById('nav-map');
 
       vForecast.classList.add('hidden');
       vWind.classList.add('hidden');
       vCompass.classList.add('hidden');
+      vMap.classList.add('hidden');
       // Conditions uses a mobile-scoped visibility class so that it can stay
       // permanently visible on the desktop dashboard while tab-switching on mobile.
       vConditions.classList.add('cond-hidden-mobile');
 
-      [nForecast, nWind, nCompass, nConditions].forEach(n => n.classList.remove('nav-active'));
+      [nForecast, nWind, nCompass, nConditions, nMap].forEach(n => n.classList.remove('nav-active'));
 
       if (tab === 'forecast') {
         vForecast.classList.remove('hidden');
@@ -2480,6 +2494,10 @@
         vCompass.classList.remove('hidden');
         vCompass.classList.add('flex', 'flex-col');
         nCompass.classList.add('nav-active');
+      } else if (tab === 'map') {
+        vMap.classList.remove('hidden');
+        nMap.classList.add('nav-active');
+        initMobileMap();
       } else if (tab === 'conditions') {
         vConditions.classList.remove('cond-hidden-mobile');
         nConditions.classList.add('nav-active');
@@ -2820,10 +2838,8 @@
       state.desktopMap.setView([lat, lon], state.desktopMap.getZoom());
     }
 
-    function openMapModal() {
-      const modal = document.getElementById('map-modal');
-      modal.classList.remove('hidden');
-
+    function initMobileMap() {
+      // Runs when the mobile Map tab becomes visible (container must have size).
       state.pendingPin = { ...state.location };
       updatePendingPinUI();
 
@@ -2857,7 +2873,7 @@
           });
         } else {
           state.mapInstance.invalidateSize();
-          state.mapInstance.setView([state.location.lat, state.location.lon], 12);
+          state.mapInstance.setView([state.location.lat, state.location.lon], state.mapInstance.getZoom());
           state.mapMarker.setLatLng([state.location.lat, state.location.lon]);
         }
       }, 60);
@@ -3024,8 +3040,7 @@
       const syncDayToggleBtn = () => {
         const isDay = (state.settings.dayViewMode || 'daytime') === 'daytime';
         dayToggleBtn.textContent = isDay ? 'Day' : '24h';
-        dayToggleBtn.classList.toggle('text-amber-300', isDay);
-        dayToggleBtn.classList.toggle('text-blue-100', !isDay);
+        dayToggleBtn.classList.toggle('hdr-active', isDay);
       };
       syncDayToggleBtn();
       dayToggleBtn.addEventListener('click', () => {
@@ -3099,17 +3114,14 @@
       document.getElementById('nav-forecast').addEventListener('click', () => setActiveTab('forecast'));
       document.getElementById('nav-wind').addEventListener('click', () => setActiveTab('wind'));
       document.getElementById('nav-compass').addEventListener('click', () => setActiveTab('compass'));
-      document.getElementById('nav-map').addEventListener('click', openMapModal);
+      document.getElementById('nav-map').addEventListener('click', () => setActiveTab('map'));
       document.getElementById('nav-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-desktop-settings').addEventListener('click', openSettingsModal);
       document.getElementById('th-wind-click').addEventListener('click', openSettingsModal);
 
-      document.getElementById('btn-close-map').addEventListener('click', () => {
-        document.getElementById('map-modal').classList.add('hidden');
-      });
       document.getElementById('btn-confirm-pin').addEventListener('click', () => {
-        document.getElementById('map-modal').classList.add('hidden');
         fetchForecast(state.pendingPin.lat, state.pendingPin.lon, state.pendingPin.name);
+        if (window.innerWidth < 1024) setActiveTab('conditions');
       });
       document.getElementById('btn-map-search').addEventListener('click', searchOnMap);
       document.getElementById('map-search-input').addEventListener('keydown', (e) => {
