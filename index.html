@@ -18,12 +18,56 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     :root {
-      --bg-black: #000000;
-      --bg-panel: #0b0d11;
-      --bg-nav: #1b212c;
-      --cell-green: #457343;
-      --cell-red: #803636;
+      /* Surfaces & structure */
+      --bg-app: #000000;
+      --surface-0: #05070a;
+      --surface-1: #0b0d11;
+      --surface-2: #10141b;
+      --surface-3: #161b23;
+      --nav-bg: #1b212c;
       --border-grid: #26292e;
+      --border-soft: #2b2f36;
+      --text-body: #f3f4f6;
+      --text-strong: #f3f4f6;
+      --accent: #65e61c;
+
+      /* Status colors — single source of truth for every view.
+         Light shades: dark text on top (conditions tiles, banner).
+         Dark shades: white text on top (table cells, timeline). */
+      --c-good: #8df08a;
+      --c-caution: #f6e05e;
+      --c-bad: #f28b8b;
+      --c-info: #cffafe;
+      --c-night: #312e81;
+      --c-night-text: #e5e7eb;
+      --c-neutral: #cbd5e1;
+      --c-good-dark: #417c3f;
+      --c-caution-dark: #8a6d1f;
+      --c-bad-dark: #7f3737;
+
+      /* Legacy aliases (kept so existing rules keep working) */
+      --bg-black: var(--bg-app);
+      --bg-panel: var(--surface-1);
+      --bg-nav: var(--nav-bg);
+      --cell-green: var(--c-good-dark);
+      --cell-red: var(--c-bad-dark);
+    }
+
+    /* Light theme: surfaces flip, status colors and the navy chrome stay */
+    html.theme-light {
+      --bg-app: #eef1f6;
+      --surface-0: #e4e8ef;
+      --surface-1: #ffffff;
+      --surface-2: #f1f4f9;
+      --surface-3: #e6ebf2;
+      --nav-bg: #e2e7ee;
+      --border-grid: #cfd6df;
+      --border-soft: #c8cfd9;
+      --text-body: #1a222e;
+      --text-strong: #1a222e;
+      --c-night: #c5cdf8;
+      --c-night-text: #1e1b4b;
+      --c-neutral: #d7dde5;
     }
 
     * {
@@ -34,8 +78,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-black);
-      color: #f3f4f6;
+      background-color: var(--bg-app);
+      color: var(--text-body);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       height: 100%;
       overflow-x: hidden;
@@ -48,9 +92,9 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      background-color: var(--bg-black);
-      border-left: 1px solid #1f242d;
-      border-right: 1px solid #1f242d;
+      background-color: var(--bg-app);
+      border-left: 1px solid var(--border-grid);
+      border-right: 1px solid var(--border-grid);
       position: relative;
       overflow: hidden;
     }
@@ -73,10 +117,10 @@
       height: 5px;
     }
     .scroll-area::-webkit-scrollbar-track {
-      background: #0a0a0a;
+      background: var(--surface-0);
     }
     .scroll-area::-webkit-scrollbar-thumb {
-      background: #2f3640;
+      background: var(--border-soft);
       border-radius: 4px;
     }
 
@@ -106,9 +150,9 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: #05070a;
+      background: var(--surface-0);
       border-top: 1px solid var(--border-grid);
-      border-bottom: 1px solid #383e47;
+      border-bottom: 1px solid var(--border-soft);
       vertical-align: middle;
       padding: 7px 2px;
     }
@@ -116,7 +160,7 @@
     .forecast-th-text {
       font-size: 10.5px;
       font-weight: 600;
-      color: #f3f4f6;
+      color: var(--text-strong);
       line-height: 1.2;
       word-break: break-word;
     }
@@ -154,14 +198,14 @@
 
     .wind-table th,
     .wind-table td {
-      border-right: 1px solid #2b2f36;
-      border-bottom: 1px solid #2b2f36;
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
       text-align: center;
     }
 
     .wind-table th:first-child,
     .wind-table td:first-child {
-      border-left: 1px solid #2b2f36;
+      border-left: 1px solid var(--border-soft);
     }
 
     .wind-table thead .banner-row th {
@@ -173,20 +217,20 @@
       font-size: 13px;
       font-weight: 600;
       padding: 5px 6px;
-      border-top: 1px solid #2b2f36;
+      border-top: 1px solid var(--border-soft);
     }
 
     .wind-table thead .col-header th {
       position: sticky;
       top: 29px;
       z-index: 10;
-      background: #05070a;
-      color: #f3f4f6;
+      background: var(--surface-0);
+      color: var(--text-strong);
       font-size: 12px;
       font-style: italic;
       font-weight: 500;
       padding: 6px 2px;
-      border-bottom: 1px solid #383e47;
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .wind-table tbody td {
@@ -197,10 +241,10 @@
       padding: 2px 4px;
     }
 
-    .cell-green { background-color: var(--cell-green); }
-    .cell-red { background-color: var(--cell-red); }
+    .cell-green { background-color: var(--c-good-dark); }
+    .cell-red { background-color: var(--c-bad-dark); }
     .cell-alt { background-color: #4f2c2c; }
-    .cell-time { background-color: #05070a; color: #f3f4f6; }
+    .cell-time { background-color: var(--surface-0); color: var(--text-strong); }
 
     /* Timeline scrubber */
     .timeline-track {
@@ -211,8 +255,8 @@
       cursor: pointer;
       touch-action: none;
       user-select: none;
-      border: 1px solid #2e333c;
-      background: #14171c;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-0);
     }
 
     .timeline-sky {
@@ -294,6 +338,53 @@
     }
     .anim-sun { animation: sunGlow 2.4s ease-in-out infinite; }
 
+    /* ===== Theming: accent + light/dark ===== */
+    .nav-btn.nav-active { color: var(--accent); }
+
+    .btn-accent {
+      background: color-mix(in srgb, var(--accent) 82%, black);
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+    .btn-accent:hover { filter: brightness(1.18); }
+    .btn-accent:active { filter: brightness(0.94); }
+
+    .accent-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .accent-swatch.active { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--text-body); }
+
+    /* Light theme overrides for the Tailwind utilities used across the app */
+    html.theme-light .text-gray-100 { color: #1a222e; }
+    html.theme-light .text-gray-200 { color: #262d36; }
+    html.theme-light .text-gray-300 { color: #3a424d; }
+    html.theme-light .text-gray-400 { color: #5b6572; }
+    html.theme-light .text-gray-500 { color: #707988; }
+    html.theme-light .border-zinc-900 { border-color: #d8dde4; }
+    html.theme-light .border-zinc-800 { border-color: #d2d8e1; }
+    html.theme-light .border-zinc-700 { border-color: #c5ccd6; }
+    html.theme-light .border-zinc-700\/80 { border-color: #c9d0da; }
+    html.theme-light .border-zinc-800\/60 { border-color: #dde2e9; }
+    html.theme-light .border-zinc-800\/80 { border-color: #d6dce4; }
+    html.theme-light .bg-zinc-800 { background-color: #dfe4eb; }
+    html.theme-light .bg-zinc-900 { background-color: #e2e7ee; }
+    html.theme-light .bg-zinc-900\/80 { background-color: #e2e7ee; }
+    html.theme-light .bg-zinc-900\/90 { background-color: #e6eaef; }
+    html.theme-light .hover\:bg-zinc-800:hover { background-color: #e2e7ee; }
+    html.theme-light .hover\:bg-zinc-900:hover { background-color: #e2e7ee; }
+    html.theme-light .hover\:bg-zinc-700:hover { background-color: #d3dae3; }
+    html.theme-light .bg-black\/35 { background-color: rgba(15, 23, 42, 0.08); }
+    html.theme-light .hover\:bg-black\/50:hover { background-color: rgba(15, 23, 42, 0.15); }
+    html.theme-light .bg-white\/10 { background-color: rgba(15, 23, 42, 0.07); }
+    html.theme-light .hover\:bg-white\/20:hover { background-color: rgba(15, 23, 42, 0.13); }
+    html.theme-light .placeholder-gray-500::placeholder { color: #8b94a3; }
+
     /* ===== Conditions Overview Screen ===== */
     @media (max-width: 1023.9px) {
       .cond-hidden-mobile { display: none !important; }
@@ -304,7 +395,7 @@
       padding: 14px 10px;
       border-radius: 12px;
       text-align: center;
-      font-size: clamp(22px, 7vw, 34px);
+      font-size: clamp(20px, 4.8dvh, 34px);
       font-weight: 600;
       color: #171717;
       transition: background-color 0.25s ease;
@@ -350,7 +441,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      min-height: 0;
     }
+
+    .cond-tile-icon svg { width: auto; height: clamp(26px, 4.6dvh, 46px); }
 
     .cond-sub {
       width: calc(100% + 12px);
@@ -374,21 +468,75 @@
 
     .cond-sun-times .cond-sun-ico { display: inline-block; width: 20px; text-align: center; font-size: 15px; }
 
-    .cond-good { background: #8df08a; }
-    .cond-caution { background: #f6e05e; }
-    .cond-bad { background: #f28b8b; }
-    .cond-info { background: #cffafe; }
-    .cond-night { background: #312e81; color: #e5e7eb; }
-    .cond-neutral { background: #cbd5e1; }
+    #cond-dir-tile svg { width: 64px; height: 64px; }
 
+    .cond-updated { padding: 6px 12px 0; font-size: 12.5px; }
+    .cond-alert-row { padding-top: 3px; }
+    .cond-nfz-row { padding-bottom: 4px; }
+
+    .cond-good { background: var(--c-good); }
+    .cond-caution { background: var(--c-caution); }
+    .cond-bad { background: var(--c-bad); }
+    .cond-info { background: var(--c-info); }
+    .cond-night { background: var(--c-night); color: var(--c-night-text); }
+    .cond-neutral { background: var(--c-neutral); }
+
+    /* MOBILE: fit the whole conditions view between the header strip and the
+       timeline without scrolling. The grid stretches/shrinks to fill. */
+    @media (max-width: 1023.9px) {
+      #view-conditions {
+        height: calc(100dvh - 288px - env(safe-area-inset-bottom));
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .cond-updated { padding-top: 5px; font-size: 11.5px; }
+      .cond-banner { margin: 4px 8px; padding: 6px 8px; border-radius: 10px; font-size: clamp(18px, 4dvh, 30px); }
+      .cond-grid {
+        flex: 1 1 0;
+        grid-auto-rows: 1fr;
+        min-height: 0;
+        gap: 5px;
+        padding: 0 8px 6px;
+      }
+      .cond-tile { min-height: 48px; padding: 3px 4px 5px; border-radius: 8px; }
+      .cond-tile-title { font-size: clamp(10.5px, 1.8dvh, 14px); }
+      .cond-tile-value { font-size: clamp(16px, 3.5dvh, 28px); }
+      .cond-tile-value .cond-unit { font-size: clamp(10px, 1.9dvh, 14px); margin-left: 3px; }
+      .cond-sub {
+        width: calc(100% + 8px);
+        margin: 2px -4px -5px;
+        padding: 3px 0;
+        font-size: clamp(9.5px, 1.6dvh, 12.5px);
+      }
+      .cond-sun-times { font-size: clamp(11px, 2.5dvh, 19px); gap: 0; }
+      .cond-sun-times .cond-sun-ico { width: 14px; font-size: 11px; }
+      #cond-dir-tile svg { width: auto; height: clamp(32px, 7dvh, 64px); }
+      .cond-alert-row, .cond-nfz-row { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; }
+    }
+
+    /* DESKTOP: compact horizontal strip so the 16:9 dashboard keeps its space */
     @media (min-width: 1024px) {
-      .cond-banner { margin: 6px 8px; padding: 8px 10px; font-size: 22px; border-radius: 10px; }
-      .cond-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 2px 8px 8px; }
-      .cond-tile { min-height: 88px; padding: 6px 4px 8px; }
-      .cond-tile-value { font-size: 20px; }
-      .cond-tile-title { font-size: 12px; }
-      .cond-sun-times { font-size: 14px; gap: 2px; }
-      .cond-sub { font-size: 11px; }
+      .cond-updated { padding-top: 5px; font-size: 11.5px; }
+      .cond-alert-row, .cond-nfz-row { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; }
+      .cond-banner { margin: 4px 8px 2px; padding: 5px 10px; font-size: 19px; border-radius: 9px; }
+      .cond-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 2px 8px 6px; }
+      .cond-tile { min-height: 58px; padding: 3px 4px 5px; border-radius: 8px; }
+      .cond-tile-title { font-size: 10.5px; }
+      .cond-tile-value { font-size: 16px; }
+      .cond-tile-value .cond-unit { font-size: 10px; margin-left: 3px; }
+      .cond-sub { width: calc(100% + 8px); margin: 2px -4px -5px; padding: 2px 0; font-size: 10px; }
+      .cond-sun-times { font-size: 11px; gap: 0; }
+      .cond-sun-times .cond-sun-ico { width: 14px; font-size: 10px; }
+      .cond-tile-icon svg { height: 30px; }
+      #cond-dir-tile svg { width: 44px; height: 44px; }
+    }
+
+    /* Wide desktop: single row of 12 tiles */
+    @media (min-width: 1280px) {
+      .cond-grid { grid-template-columns: repeat(12, 1fr); }
+      .cond-tile { min-height: 56px; }
     }
   </style>
 </head>
@@ -399,15 +547,15 @@
       <div class="flex items-center gap-2 shrink-0">
         <!-- Cute Mini Drone Mascot SVG -->
         <svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0" aria-hidden="true">
-          <circle cx="7" cy="8" r="4" stroke="#65e61c" stroke-width="1.6" stroke-dasharray="4 2"/>
-          <circle cx="25" cy="8" r="4" stroke="#65e61c" stroke-width="1.6" stroke-dasharray="4 2"/>
-          <circle cx="7" cy="24" r="4" stroke="#65e61c" stroke-width="1.6" stroke-dasharray="4 2"/>
-          <circle cx="25" cy="24" r="4" stroke="#65e61c" stroke-width="1.6" stroke-dasharray="4 2"/>
+          <circle cx="7" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
+          <circle cx="25" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
+          <circle cx="7" cy="24" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
+          <circle cx="25" cy="24" r="4" style="stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="4 2"/>
           <path d="M9.5 10.5L22.5 21.5M22.5 10.5L9.5 21.5" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
-          <rect x="9.5" y="9.5" width="13" height="13" rx="5.5" fill="#1e293b" stroke="#65e61c" stroke-width="1.8"/>
-          <circle cx="13.8" cy="15.2" r="1.6" fill="#65e61c"/>
-          <circle cx="18.2" cy="15.2" r="1.6" fill="#65e61c"/>
-          <path d="M14 18.2Q16 19.8 18 18.2" stroke="#65e61c" stroke-width="1.3" stroke-linecap="round"/>
+          <rect x="9.5" y="9.5" width="13" height="13" rx="5.5" fill="#1e293b" style="stroke:var(--accent)" stroke-width="1.8"/>
+          <circle cx="13.8" cy="15.2" r="1.6" style="fill:var(--accent)"/>
+          <circle cx="18.2" cy="15.2" r="1.6" style="fill:var(--accent)"/>
+          <path d="M14 18.2Q16 19.8 18 18.2" style="stroke:var(--accent)" stroke-width="1.3" stroke-linecap="round"/>
         </svg>
         <span class="text-white font-semibold text-sm lg:text-base tracking-tight">open.uas.wx</span>
         <span id="live-dot" title="Live data status" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
@@ -433,7 +581,7 @@
             </svg>
           </button>
 
-          <div id="model-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-44 bg-[#131720] border border-zinc-700 rounded-lg shadow-2xl overflow-hidden z-[1500]">
+          <div id="model-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-44 bg-[var(--surface-1)] border border-zinc-700 rounded-lg shadow-2xl overflow-hidden z-[1500]">
             <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-gray-400 bg-zinc-900/90 border-b border-zinc-800">Weather Model</div>
             <button data-source="best_match" class="model-opt w-full text-left px-3 py-2 text-xs text-emerald-400 font-semibold hover:bg-zinc-800 flex items-center justify-between">
               <span>Auto (Best Match)</span><span>✓</span>
@@ -467,7 +615,7 @@
     </header>
 
     <!-- Location Search & GPS Bar -->
-    <div class="px-2.5 py-1.5 bg-black flex items-center gap-2 shrink-0 relative z-[1200] border-b border-zinc-900">
+    <div class="px-2.5 py-1.5 bg-[var(--bg-app)] flex items-center gap-2 shrink-0 relative z-[1200] border-b border-zinc-900">
       <button id="btn-gps" title="Use Current GPS Location" class="p-2 rounded-md text-sky-400 hover:bg-zinc-900 active:scale-95 transition shrink-0">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
           <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
@@ -475,7 +623,7 @@
       </button>
 
       <div class="relative flex-1 min-w-0">
-        <div class="flex items-center bg-[#0e1013] border border-zinc-700/80 rounded-md px-2.5 py-1.5 focus-within:border-sky-500 transition">
+        <div class="flex items-center bg-[var(--surface-2)] border border-zinc-700/80 rounded-md px-2.5 py-1.5 focus-within:border-sky-500 transition">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 mr-2">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
@@ -494,7 +642,7 @@
           </button>
         </div>
 
-        <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#14171d] border border-zinc-700 rounded-lg shadow-2xl max-h-64 overflow-y-auto z-[1300]"></div>
+        <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-[var(--surface-1)] border border-zinc-700 rounded-lg shadow-2xl max-h-64 overflow-y-auto z-[1300]"></div>
       </div>
 
       <div class="hidden lg:flex items-center gap-3 text-[11px] text-gray-400 shrink-0 pl-1">
@@ -504,22 +652,22 @@
     </div>
 
     <!-- Mobile Status Strip -->
-    <div class="lg:hidden px-3 py-0.5 bg-black flex items-center justify-between text-[11px] text-gray-400 shrink-0 border-b border-zinc-900">
+    <div class="lg:hidden px-3 py-0.5 bg-[var(--bg-app)] flex items-center justify-between text-[11px] text-gray-400 shrink-0 border-b border-zinc-900">
       <span id="last-update-text">Last update: loading...</span>
       <span id="coords-text" class="font-mono text-[10px] text-gray-500">-26.2120, 28.2596</span>
     </div>
 
     <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto lg:overflow-hidden scroll-area bg-black relative lg:grid lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-2 lg:p-2">
+    <main class="flex-1 overflow-y-auto lg:overflow-hidden scroll-area bg-[var(--bg-app)] relative lg:grid lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-2 lg:p-2">
       <div id="loading-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center gap-2">
         <div class="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
         <span class="text-xs text-gray-300">Fetching forecast data...</span>
       </div>
 
       <!-- PANEL 0: CONDITIONS OVERVIEW (first mobile tab; full-width dashboard row on desktop) -->
-      <section id="view-conditions" class="cond-hidden-mobile w-full lg:col-span-12 lg:block lg:border lg:border-zinc-800 lg:rounded-lg bg-black">
-        <div class="text-center text-[13px] text-gray-400 pt-2.5 px-3" id="cond-updated">Last update: —</div>
-        <div id="cond-alert-row" class="hidden text-center text-[13px] font-semibold text-red-400 px-3 pt-1">⚠ 0 weather alerts</div>
+      <section id="view-conditions" class="cond-hidden-mobile w-full lg:col-span-12 lg:block lg:border lg:border-zinc-800 lg:rounded-lg bg-[var(--bg-app)]">
+        <div class="cond-updated text-center text-gray-400" id="cond-updated">Last update: —</div>
+        <div id="cond-alert-row" class="cond-alert-row hidden text-center font-semibold text-red-400 px-3">⚠ 0 weather alerts</div>
 
         <div id="cond-banner" class="cond-banner cond-good">Good To Fly</div>
 
@@ -601,11 +749,11 @@
           </div>
         </div>
 
-        <div id="cond-nfz-row" class="hidden text-center text-[13px] font-semibold text-red-400 pb-2 px-3">⚠ 0 DJI NFZs nearby</div>
+        <div id="cond-nfz-row" class="cond-nfz-row hidden text-center font-semibold text-red-400 px-3">⚠ 0 DJI NFZs nearby</div>
       </section>
 
       <!-- PANEL 1: FORECAST TABLE -->
-      <section id="view-forecast" class="w-full lg:col-span-5 lg:block lg:h-full lg:overflow-y-auto scroll-area lg:border lg:border-zinc-800 lg:rounded-lg bg-black">
+      <section id="view-forecast" class="w-full lg:col-span-5 lg:block lg:h-full lg:overflow-y-auto scroll-area lg:border lg:border-zinc-800 lg:rounded-lg bg-[var(--bg-app)]">
         <table class="forecast-table">
           <colgroup>
             <col style="width: 12.5%" />
@@ -634,7 +782,7 @@
       </section>
 
       <!-- PANEL 2: WIND PROFILE -->
-      <section id="view-wind" class="hidden w-full pb-3 lg:col-span-4 lg:block lg:h-full lg:overflow-y-auto scroll-area lg:border lg:border-zinc-800 lg:rounded-lg bg-black">
+      <section id="view-wind" class="hidden w-full pb-3 lg:col-span-4 lg:block lg:h-full lg:overflow-y-auto scroll-area lg:border lg:border-zinc-800 lg:rounded-lg bg-[var(--bg-app)]">
         <div class="p-1.5 lg:p-2">
           <table class="wind-table">
             <colgroup>
@@ -666,7 +814,7 @@
             AGL: Above ground level · Arrows show direction wind blows TO.
           </p>
 
-          <div id="wind-hour-summary" class="mt-3 mx-1 p-2.5 rounded-lg bg-[#0d1016] border border-zinc-800 flex items-center justify-between text-xs">
+          <div id="wind-hour-summary" class="mt-3 mx-1 p-2.5 rounded-lg bg-[var(--surface-2)] border border-zinc-800 flex items-center justify-between text-xs">
             <div class="flex items-center gap-2">
               <span id="wind-summary-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               <span id="wind-summary-label" class="font-medium text-gray-200">Within thresholds</span>
@@ -679,22 +827,22 @@
       <!-- PANEL 3: RIGHT ASIDE ON DESKTOP (MAP + COMPASS) / FULL-SCREEN COMPASS TAB ON MOBILE -->
       <aside id="view-compass-aside" class="hidden lg:flex lg:col-span-3 lg:flex-col lg:gap-2 lg:h-full lg:overflow-y-auto scroll-area p-2 lg:p-0">
         <!-- Desktop Inline Map Pin Card -->
-        <div class="hidden lg:flex bg-[#0b0d11] border border-zinc-800 rounded-lg overflow-hidden flex-col shrink-0">
-          <div class="px-3 py-1.5 bg-[#11151d] border-b border-zinc-800 flex items-center justify-between">
+        <div class="hidden lg:flex bg-[var(--surface-1)] border border-zinc-800 rounded-lg overflow-hidden flex-col shrink-0">
+          <div class="px-3 py-1.5 bg-[var(--surface-2)] border-b border-zinc-800 flex items-center justify-between">
             <span class="text-xs font-semibold text-gray-200 flex items-center gap-1.5">
               <span class="text-emerald-400">📍</span> Map Pin Drop
             </span>
             <button id="btn-desktop-map-layer" class="px-2 py-0.5 bg-zinc-800 hover:bg-zinc-700 text-gray-200 text-[10px] rounded border border-zinc-700 transition">Satellite</button>
           </div>
           <div id="desktop-map" style="width: 100%; height: 165px;"></div>
-          <div class="px-3 py-1.5 bg-[#0e1117] border-t border-zinc-800 flex items-center justify-between text-[11px] text-gray-400">
+          <div class="px-3 py-1.5 bg-[var(--surface-2)] border-t border-zinc-800 flex items-center justify-between text-[11px] text-gray-400">
             <span class="truncate">Click map or drag pin to update</span>
             <span id="desktop-map-coords" class="font-mono text-[10px] text-gray-300 shrink-0 ml-2">-26.2120, 28.2596</span>
           </div>
         </div>
 
         <!-- Wind Compass Rose & Wind Stats Card -->
-        <div class="bg-[#0b0d11] border border-zinc-800 rounded-lg p-3 flex-1 flex flex-col justify-between">
+        <div class="bg-[var(--surface-1)] border border-zinc-800 rounded-lg p-3 flex-1 flex flex-col justify-between">
           <div class="flex items-center justify-between border-b border-zinc-800 pb-2 mb-2 gap-1">
             <span class="text-xs font-semibold text-gray-200 whitespace-nowrap">Wind Compass &amp; Stats</span>
             <span id="compass-hour-badge" class="text-[11px] font-mono text-sky-400">18:00 @ 50m</span>
@@ -729,11 +877,11 @@
                 <g id="compass-needle" transform="rotate(145 70 70)">
                   <path d="M 52 28 Q 44 50 53 70 T 56 112" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" class="wind-streak" opacity="0.75"/>
                   <path d="M 88 28 Q 96 50 87 70 T 84 112" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" class="wind-streak-2" opacity="0.75"/>
-                  <path d="M 62 24 Q 58 48 64 70 T 66 110" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" class="wind-streak-3" opacity="0.85"/>
+                  <path d="M 62 24 Q 58 48 64 70 T 66 110" fill="none" style="stroke:var(--accent)" stroke-width="1.8" stroke-linecap="round" class="wind-streak-3" opacity="0.85"/>
                   <path d="M 78 24 Q 82 48 76 70 T 74 110" fill="none" stroke="#60a5fa" stroke-width="1.3" stroke-linecap="round" class="wind-streak" opacity="0.65"/>
 
-                  <line x1="70" y1="24" x2="70" y2="106" stroke="#22c55e" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-                  <polygon points="70,118 63,103 77,103" fill="#22c55e"/>
+                  <line x1="70" y1="24" x2="70" y2="106" style="stroke:var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+                  <polygon points="70,118 63,103 77,103" style="fill:var(--accent)"/>
                   <circle cx="70" cy="22" r="5" fill="#07090d" stroke="#38bdf8" stroke-width="2"/>
                 </g>
                 <circle cx="70" cy="70" r="4" fill="#e5e7eb"/>
@@ -759,27 +907,27 @@
 
           <!-- Secondary Stats Grid -->
           <div class="grid grid-cols-3 gap-1.5 mt-3 pt-2.5 border-t border-zinc-800/80 text-center">
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">Surface 10m</div>
               <div id="stat-10m" class="text-xs font-semibold text-white mt-0.5">5 m/s</div>
             </div>
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">120m AGL</div>
               <div id="stat-120m" class="text-xs font-semibold text-white mt-0.5">7 m/s</div>
             </div>
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">305m AGL</div>
               <div id="stat-305m" class="text-xs font-semibold text-white mt-0.5">9 m/s</div>
             </div>
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">Temp</div>
               <div id="stat-temp" class="text-xs font-semibold text-white mt-0.5">20°C</div>
             </div>
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">Cloud / Vis</div>
               <div id="stat-cloud-vis" class="text-xs font-semibold text-white mt-0.5">25% / 16k</div>
             </div>
-            <div class="bg-[#11151d] rounded p-1.5">
+            <div class="bg-[var(--surface-2)] rounded p-1.5">
               <div class="text-[10px] text-gray-400">Kp Index</div>
               <div id="stat-kp" class="text-xs font-semibold text-white mt-0.5">2.3</div>
             </div>
@@ -789,10 +937,10 @@
     </main>
 
     <!-- Bottom Timeline Scrubber & Animated Weather Day Pills -->
-    <div class="bg-[#07080a] border-t border-zinc-800 px-2.5 pt-2 pb-1.5 shrink-0">
+    <div class="bg-[var(--bg-app)] border-t border-zinc-800 px-2.5 pt-2 pb-1.5 shrink-0">
       <div class="flex items-center justify-between text-[11px] text-gray-300 mb-1 px-1">
         <span id="scrubber-now-label" class="text-gray-400">▼ Now</span>
-        <span id="scrubber-selected-label" class="font-semibold text-white">▼ 18:00</span>
+        <span id="scrubber-selected-label" class="font-semibold text-[color:var(--text-strong)]">▼ 18:00</span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -820,8 +968,8 @@
     </div>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <nav class="lg:hidden bg-[#1b212c] border-t border-zinc-700/80 grid grid-cols-6 shrink-0 pb-[env(safe-area-inset-bottom)]">
-      <button id="nav-conditions" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[#65e61c] transition">
+    <nav class="lg:hidden bg-[var(--nav-bg)] border-t border-zinc-700/80 grid grid-cols-6 shrink-0 pb-[env(safe-area-inset-bottom)]">
+      <button id="nav-conditions" class="nav-btn nav-active py-2 flex flex-col items-center justify-center gap-0.5 transition">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="8" cy="7" r="2.6"/>
           <path d="M8 2.4v1.2M8 10.4v1.2M3.4 7h1.2M11.4 7h1.2M4.9 3.9l.9.9M10.2 9.2l.9.9M4.9 10.1l.9-.9M10.2 4.8l.9-.9"/>
@@ -868,7 +1016,7 @@
 
     <!-- MOBILE MAP PIN DROP MODAL -->
     <div id="map-modal" class="hidden fixed inset-0 z-[2000] bg-black/85 flex items-center justify-center p-2 sm:p-4">
-      <div class="w-full max-w-[500px] bg-[#13161c] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="w-full max-w-[500px] bg-[var(--surface-1)] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col">
         <div class="px-3.5 py-2.5 bg-[#11296b] flex items-center justify-between">
           <div>
             <h2 class="text-sm font-semibold text-white">Drop Pin for Forecast Location</h2>
@@ -877,7 +1025,7 @@
           <button id="btn-close-map" class="text-white/80 hover:text-white text-lg px-2 py-0.5">✕</button>
         </div>
 
-        <div class="p-2 bg-[#0d1015] border-b border-zinc-800 flex items-center gap-1.5">
+        <div class="p-2 bg-[var(--surface-2)] border-b border-zinc-800 flex items-center gap-1.5">
           <input id="map-search-input" type="text" placeholder="Jump map to city or place..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
           <button id="btn-map-search" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition">Find</button>
           <button id="btn-map-layer" class="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-gray-200 text-xs rounded border border-zinc-700 transition">Satellite</button>
@@ -885,12 +1033,12 @@
 
         <div id="leaflet-map" style="width: 100%; height: 340px;"></div>
 
-        <div class="p-3 bg-[#13161c] border-t border-zinc-800 flex items-center justify-between gap-2">
+        <div class="p-3 bg-[var(--surface-1)] border-t border-zinc-800 flex items-center justify-between gap-2">
           <div class="text-xs text-gray-300 truncate">
             <div class="font-medium text-white truncate" id="map-pin-label">Selected Pin</div>
             <div class="font-mono text-[11px] text-gray-400" id="map-pin-coords">-26.2120, 28.2596</div>
           </div>
-          <button id="btn-confirm-pin" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg shrink-0 transition">
+          <button id="btn-confirm-pin" class="px-4 py-2 btn-accent text-xs font-semibold rounded-lg shrink-0 transition">
             Use This Location
           </button>
         </div>
@@ -899,7 +1047,7 @@
 
     <!-- THRESHOLDS, ALTITUDE & UNITS SETTINGS MODAL -->
     <div id="settings-modal" class="hidden fixed inset-0 z-[2000] bg-black/85 flex items-center justify-center p-3">
-      <div class="w-full max-w-[440px] bg-[#13161c] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[88dvh]">
+      <div class="w-full max-w-[440px] bg-[var(--surface-1)] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[88dvh]">
         <div class="px-4 py-3 bg-[#11296b] flex items-center justify-between shrink-0">
           <h2 class="text-sm font-semibold text-white">Flight Thresholds, Altitude &amp; Units</h2>
           <button id="btn-close-settings" class="text-white/80 hover:text-white text-lg px-1">✕</button>
@@ -978,6 +1126,27 @@
             </div>
           </div>
 
+          <div class="border-t border-zinc-800 pt-3 grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-gray-400 mb-1">Theme</label>
+              <select id="set-theme" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-white">
+                <option value="dark">Dark (current look)</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1">Accent Color</label>
+              <div class="flex items-center gap-1.5">
+                <input id="set-accent" type="color" value="#65e61c" class="h-[30px] w-10 bg-zinc-900 border border-zinc-700 rounded cursor-pointer p-0.5" />
+                <button type="button" class="accent-swatch" data-accent="#65e61c" style="background:#65e61c" title="Green (default)"></button>
+                <button type="button" class="accent-swatch" data-accent="#38bdf8" style="background:#38bdf8" title="Sky"></button>
+                <button type="button" class="accent-swatch" data-accent="#fbbf24" style="background:#fbbf24" title="Amber"></button>
+                <button type="button" class="accent-swatch" data-accent="#a78bfa" style="background:#a78bfa" title="Violet"></button>
+                <button type="button" class="accent-swatch" data-accent="#fb7185" style="background:#fb7185" title="Rose"></button>
+              </div>
+            </div>
+          </div>
+
           <div class="border-t border-zinc-800 pt-3 flex items-center justify-between gap-2">
             <span class="text-[11px] text-gray-400">Backup / Transfer Config</span>
             <div class="flex items-center gap-1.5">
@@ -990,16 +1159,16 @@
           </div>
         </div>
 
-        <div class="p-3 bg-[#0e1015] border-t border-zinc-800 flex items-center justify-between shrink-0">
+        <div class="p-3 bg-[var(--surface-2)] border-t border-zinc-800 flex items-center justify-between shrink-0">
           <button id="btn-reset-settings" class="px-3 py-1.5 text-xs text-gray-400 hover:text-white transition">Reset Defaults</button>
-          <button id="btn-save-settings" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">Apply Settings</button>
+          <button id="btn-save-settings" class="px-4 py-1.5 btn-accent text-xs font-semibold rounded-lg transition">Apply Settings</button>
         </div>
       </div>
     </div>
 
     <!-- SAVE / NAME FAVORITE MODAL -->
     <div id="fav-modal" class="hidden fixed inset-0 z-[2000] bg-black/85 flex items-center justify-center p-3">
-      <div class="w-full max-w-[380px] bg-[#13161c] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl">
+      <div class="w-full max-w-[380px] bg-[var(--surface-1)] border border-zinc-700 rounded-xl overflow-hidden shadow-2xl">
         <div class="px-4 py-2.5 bg-[#11296b] flex items-center justify-between">
           <h2 class="text-sm font-semibold text-white">Save Favorite Location</h2>
           <button id="btn-close-fav" class="text-white/80 hover:text-white text-lg px-1">✕</button>
@@ -1011,11 +1180,11 @@
           </div>
           <div class="text-[11px] font-mono text-gray-400" id="fav-coords-preview"></div>
         </div>
-        <div class="p-3 bg-[#0e1015] border-t border-zinc-800 flex items-center justify-between">
+        <div class="p-3 bg-[var(--surface-2)] border-t border-zinc-800 flex items-center justify-between">
           <button id="btn-remove-fav" class="hidden px-3 py-1.5 text-xs text-red-400 hover:text-red-300 transition">Remove</button>
           <div class="flex items-center gap-2 ml-auto">
             <button id="btn-cancel-fav" class="px-3 py-1.5 text-xs text-gray-400 hover:text-white transition">Cancel</button>
-            <button id="btn-save-fav" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">Save Favorite</button>
+            <button id="btn-save-fav" class="px-4 py-1.5 btn-accent text-xs font-semibold rounded-lg transition">Save Favorite</button>
           </div>
         </div>
       </div>
@@ -1025,13 +1194,13 @@
     <div id="install-banner" class="hidden fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1900] w-[calc(100%-1rem)] max-w-[440px] bg-[#11224d] border border-sky-400/50 rounded-xl p-3 shadow-2xl flex items-center gap-3">
       <div class="shrink-0 w-9 h-9 rounded-lg bg-[#0b1533] border border-emerald-400/40 flex items-center justify-center">
         <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="7" cy="8" r="4" stroke="#65e61c" stroke-width="1.6"/>
-          <circle cx="25" cy="8" r="4" stroke="#65e61c" stroke-width="1.6"/>
-          <circle cx="7" cy="24" r="4" stroke="#65e61c" stroke-width="1.6"/>
-          <circle cx="25" cy="24" r="4" stroke="#65e61c" stroke-width="1.6"/>
-          <rect x="9.5" y="9.5" width="13" height="13" rx="5.5" fill="#1e293b" stroke="#65e61c" stroke-width="1.8"/>
-          <circle cx="13.8" cy="15.2" r="1.6" fill="#65e61c"/>
-          <circle cx="18.2" cy="15.2" r="1.6" fill="#65e61c"/>
+          <circle cx="7" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <circle cx="25" cy="8" r="4" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <circle cx="7" cy="24" r="4" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <circle cx="25" cy="24" r="4" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <rect x="9.5" y="9.5" width="13" height="13" rx="5.5" fill="#1e293b" style="stroke:var(--accent)" stroke-width="1.8"/>
+          <circle cx="13.8" cy="15.2" r="1.6" style="fill:var(--accent)"/>
+          <circle cx="18.2" cy="15.2" r="1.6" style="fill:var(--accent)"/>
         </svg>
       </div>
       <div class="flex-1 min-w-0">
@@ -1039,7 +1208,7 @@
         <div class="text-[11px] text-blue-100/85 leading-snug mt-0.5">Faster loading, full-screen scaling, and one-tap home screen access.</div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-pwa-install" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold rounded-lg transition">Install</button>
+        <button id="btn-pwa-install" class="px-3 py-1.5 btn-accent text-xs font-bold rounded-lg transition">Install</button>
         <button id="btn-pwa-dismiss" title="Dismiss" class="p-1 text-blue-200/70 hover:text-white text-sm leading-none">✕</button>
       </div>
     </div>
@@ -1064,6 +1233,8 @@
       altUnit: 'm',
       rainUnit: 'level',   // 'level' | 'mmh'
       units: 'metric',     // 'metric' | 'imperial'
+      theme: 'dark',       // 'dark' | 'light'
+      accent: '#65e61c',
       dayViewMode: 'daytime', // 'daytime' | 'all'
       maxWind: 9.5,
       maxGust: 13.5,
@@ -1172,6 +1343,37 @@
       el._timer = setTimeout(() => el.classList.add('hidden'), duration);
     }
 
+    // =========================================================================
+    // THEME & ACCENT
+    // =========================================================================
+    const _cssVarCache = {};
+    function cssVar(name) {
+      if (!_cssVarCache[name]) {
+        _cssVarCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+      return _cssVarCache[name];
+    }
+
+    function applyTheme() {
+      const light = (state.settings.theme || 'dark') === 'light';
+      const changed = document.documentElement.classList.contains('theme-light') !== light;
+      document.documentElement.classList.toggle('theme-light', light);
+      if (changed) {
+        for (const k in _cssVarCache) delete _cssVarCache[k];
+      }
+    }
+
+    function applyAccent() {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(state.settings.accent || '') ? state.settings.accent : '#65e61c';
+      document.documentElement.style.setProperty('--accent', hex);
+    }
+
+    function syncAccentSwatches(hex) {
+      document.querySelectorAll('.accent-swatch').forEach(b => {
+        b.classList.toggle('active', (b.dataset.accent || '').toLowerCase() === (hex || '').toLowerCase());
+      });
+    }
+
     function convertWind(ms, unit) {
       if (unit === 'kmh') return ms * 3.6;
       if (unit === 'mph') return ms * 2.23694;
@@ -1198,7 +1400,9 @@
     }
 
     function effRainMode() {
-      return isImperial() ? 'inh' : (state.settings.rainUnit || 'level');
+      // 'level' is unit-free (descriptors), so it stays descriptors in imperial too;
+      // numeric mm/h converts to in/h when imperial is active.
+      return state.settings.rainUnit === 'mmh' ? (isImperial() ? 'inh' : 'mmh') : 'level';
     }
 
     function effRainLabel() {
@@ -1792,6 +1996,8 @@
     // RENDERING
     // =========================================================================
     function renderAll() {
+      applyTheme();
+      applyAccent();
       updateUnitChrome();
       renderForecastTable();
       renderWindProfile();
@@ -1929,7 +2135,7 @@
       const dot = document.getElementById('wind-summary-dot');
       const lbl = document.getElementById('wind-summary-label');
       const meta = document.getElementById('wind-summary-meta');
-      dot.className = `w-2.5 h-2.5 rounded-full ${ev.goodToFly ? 'bg-emerald-500' : 'bg-red-500'}`;
+      dot.style.backgroundColor = ev.goodToFly ? cssVar('--c-good') : cssVar('--c-bad');
       lbl.textContent = ev.goodToFly ? 'Within thresholds' : 'Threshold exceeded';
       meta.textContent = `Kp ${h.kp.toFixed(1)} · Cloud ${Math.round(h.cloud)}% · Rain ${ev.precipInfo.text}`;
     }
@@ -1983,9 +2189,11 @@
 
       const segContainer = document.getElementById('timeline-segments');
       let segHtml = '';
+      const goodColor = cssVar('--c-good-dark');
+      const badColor = cssVar('--c-bad-dark');
       for (const h of day.hours) {
         const ev = evaluateHour(h);
-        const color = ev.goodToFly ? '#3e6e3c' : '#7b3535';
+        const color = ev.goodToFly ? goodColor : badColor;
         segHtml += `<div style="flex:1; background:${color}; border-right: 1px solid rgba(0,0,0,0.18);"></div>`;
       }
       segContainer.innerHTML = segHtml;
@@ -2024,7 +2232,7 @@
           rain: isActive ? 'bg-sky-950 border-sky-400 text-white' : 'bg-sky-950/50 border-sky-800 text-sky-200 hover:bg-sky-900/60',
           windy: isActive ? 'bg-red-950 border-red-400 text-white' : 'bg-red-950/50 border-red-800 text-red-200 hover:bg-red-900/60',
           cloudy: isActive ? 'bg-zinc-800 border-gray-300 text-white' : 'bg-zinc-900 border-zinc-700 text-gray-300 hover:bg-zinc-800',
-          clear: isActive ? 'bg-[#457343] border-white text-white' : 'bg-[#121418] border-zinc-800 text-gray-300 hover:bg-zinc-800'
+          clear: isActive ? 'bg-[color:var(--c-good-dark)] border-white text-white' : 'bg-[var(--surface-2)] border-zinc-800 text-gray-300 hover:bg-zinc-800'
         };
 
         const cls = `py-1 px-0.5 rounded text-[11px] font-medium text-center transition border flex flex-col items-center justify-center gap-0.5 ${themeMap[cond]} ${isActive ? 'font-bold ring-1 ring-white/40' : ''}`;
@@ -2260,28 +2468,21 @@
       // permanently visible on the desktop dashboard while tab-switching on mobile.
       vConditions.classList.add('cond-hidden-mobile');
 
-      [nForecast, nWind, nCompass, nConditions].forEach(n => {
-        n.classList.remove('text-[#65e61c]');
-        n.classList.add('text-gray-400');
-      });
+      [nForecast, nWind, nCompass, nConditions].forEach(n => n.classList.remove('nav-active'));
 
       if (tab === 'forecast') {
         vForecast.classList.remove('hidden');
-        nForecast.classList.add('text-[#65e61c]');
-        nForecast.classList.remove('text-gray-400');
+        nForecast.classList.add('nav-active');
       } else if (tab === 'wind') {
         vWind.classList.remove('hidden');
-        nWind.classList.add('text-[#65e61c]');
-        nWind.classList.remove('text-gray-400');
+        nWind.classList.add('nav-active');
       } else if (tab === 'compass') {
         vCompass.classList.remove('hidden');
         vCompass.classList.add('flex', 'flex-col');
-        nCompass.classList.add('text-[#65e61c]');
-        nCompass.classList.remove('text-gray-400');
+        nCompass.classList.add('nav-active');
       } else if (tab === 'conditions') {
         vConditions.classList.remove('cond-hidden-mobile');
-        nConditions.classList.add('text-[#65e61c]');
-        nConditions.classList.remove('text-gray-400');
+        nConditions.classList.add('nav-active');
       }
     }
 
@@ -2746,6 +2947,9 @@
       document.getElementById('set-alt-unit').value = s.altUnit;
       document.getElementById('set-rain-unit').value = s.rainUnit || 'level';
       document.getElementById('set-units').value = isImperial() ? 'imperial' : 'metric';
+      document.getElementById('set-theme').value = s.theme || 'dark';
+      document.getElementById('set-accent').value = /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : '#65e61c';
+      syncAccentSwatches(document.getElementById('set-accent').value);
       document.getElementById('set-max-wind').value = thresholdToDisplay(s.maxWind, 'wind');
       document.getElementById('set-max-gust').value = thresholdToDisplay(s.maxGust, 'wind');
       document.getElementById('set-max-precip-prob').value = s.maxPrecipProb;
@@ -2765,6 +2969,8 @@
         altUnit: document.getElementById('set-alt-unit').value,
         rainUnit: document.getElementById('set-rain-unit').value,
         units: document.getElementById('set-units').value === 'imperial' ? 'imperial' : 'metric',
+        theme: document.getElementById('set-theme').value === 'light' ? 'light' : 'dark',
+        accent: /^#[0-9a-fA-F]{6}$/.test(document.getElementById('set-accent').value) ? document.getElementById('set-accent').value : DEFAULT_SETTINGS.accent,
         dayViewMode: state.settings.dayViewMode || 'daytime',
         maxWind: thresholdToMetric(parseFloat(document.getElementById('set-max-wind').value) || DEFAULT_SETTINGS.maxWind, 'wind'),
         maxGust: thresholdToMetric(parseFloat(document.getElementById('set-max-gust').value) || DEFAULT_SETTINGS.maxGust, 'wind'),
@@ -2837,6 +3043,39 @@
         showToast(isImperial()
           ? 'US Imperial units: °F, mph, miles'
           : `Metric units: °C, km, ${windUnitLabel(effWindUnit())}`);
+      });
+
+      // Live theme & accent preview in the settings modal (persisted on Apply)
+      const themeSel = document.getElementById('set-theme');
+      const accentInput = document.getElementById('set-accent');
+      themeSel.addEventListener('change', () => {
+        state.settings.theme = themeSel.value;
+        applyTheme();
+        renderAll();
+      });
+      accentInput.addEventListener('input', () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(accentInput.value)) {
+          document.documentElement.style.setProperty('--accent', accentInput.value);
+          syncAccentSwatches(accentInput.value);
+        }
+      });
+      document.querySelectorAll('.accent-swatch').forEach(b => {
+        b.addEventListener('click', () => {
+          accentInput.value = b.dataset.accent;
+          document.documentElement.style.setProperty('--accent', b.dataset.accent);
+          syncAccentSwatches(b.dataset.accent);
+        });
+      });
+      const revertThemePreview = () => { applyTheme(); applyAccent(); };
+      document.getElementById('btn-close-settings').addEventListener('click', revertThemePreview);
+      document.getElementById('btn-reset-settings').addEventListener('click', () => {
+        state.settings = { ...DEFAULT_SETTINGS };
+        saveToStorage('openuaswx_settings', state.settings);
+        applyTheme();
+        applyAccent();
+        openSettingsModal();
+        renderAll();
+        showToast('Defaults restored');
       });
       setupTimelineScrubber();
 
@@ -2976,19 +3215,14 @@
         document.getElementById('settings-modal').classList.add('hidden');
       });
       document.getElementById('btn-save-settings').addEventListener('click', saveSettingsFromModal);
-      document.getElementById('btn-reset-settings').addEventListener('click', () => {
-        state.settings = { ...DEFAULT_SETTINGS };
-        saveToStorage('openuaswx_settings', state.settings);
-        openSettingsModal();
-        renderAll();
-        showToast('Defaults restored');
-      });
 
       window.addEventListener('resize', () => {
         initDesktopMapIfVisible();
       });
 
       updateUnitChrome();
+      applyTheme();
+      applyAccent();
       // Mobile lands on the Conditions overview; desktop shows the full dashboard.
       if (window.innerWidth < 1024) setActiveTab('conditions');
       // Keep the "Last update: X minutes ago" label fresh.
