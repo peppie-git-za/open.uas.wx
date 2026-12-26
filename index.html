@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f2454" />
+  <meta name="theme-color" id="meta-theme-color" content="#000000" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2454'/%3E%3Cpath d='M16 5.6 L26.6 21.5 L18.8 19.8 L16 21.9 L13.2 19.8 L5.4 21.5 Z' fill='%2365e61c'/%3E%3Cpath d='M16 9.1 L20.2 16.5 L16 14.5 L11.8 16.5 Z' fill='%230f2454'/%3E%3C/svg%3E" />
@@ -1382,6 +1382,9 @@
       if (changed) {
         for (const k in _cssVarCache) delete _cssVarCache[k];
       }
+      // Android system bars / PWA chrome follow the theme-color meta.
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', light ? '#eef1f6' : '#000000');
     }
 
     function applyAccent() {
@@ -1605,12 +1608,26 @@
     // GPS SATELLITES (real TLE element sets -> visible / locked counts)
     // =========================================================================
     // Source: CelesTrak's operational GPS element sets (correct RAANs across all
-    // six planes), fetched through r.jina.ai because CelesTrak sends no CORS
+    // six planes), fetched through CORS proxies because CelesTrak sends no CORS
     // headers of its own. Parsed with whitespace-tolerant regexes and paired by
-    // catalog number, since the proxy may collapse newlines.
+    // catalog number, since proxies may collapse newlines.
+    // Resilience: cached data is shape-validated (older app versions cached an
+    // incompatible shape that broke the counts); the last-known-good set is kept
+    // forever as an offline fallback; fetches retry with several sources.
     const GPS_TLE_KEY = 'openuaswx_gps_tles';
-    const GPS_TLE_URL = 'https://r.jina.ai/https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle';
-    const GPS_TLE_URL_DIRECT = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle';
+    const GPS_TLE_LKG_KEY = 'openuaswx_gps_tles_lkg';
+    const GPS_TLE_SOURCES = [
+      'https://r.jina.ai/https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle',
+      'https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle',
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle'),
+      'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle')
+    ];
+    const GPS_TLE_TTL_MS = 7 * 24 * 3600 * 1000;
+
+    function validTleShape(sats) {
+      return Array.isArray(sats) && sats.length > 10 &&
+        sats.slice(0, 5).every(s => s && typeof s.raan === 'number' && typeof s.epochMs === 'number' && !isNaN(s.epochMs));
+    }
 
     function parseGpsTleText(text) {
       const sats = [];
@@ -1636,25 +1653,47 @@
       return sats;
     }
 
+    let tleRetryTimer = null;
+    let tleRetryCount = 0;
+
+    function scheduleTleRetry() {
+      if (tleRetryTimer || tleRetryCount >= 10) return;
+      tleRetryCount++;
+      tleRetryTimer = setTimeout(async () => {
+        tleRetryTimer = null;
+        const ok = await ensureGpsTles();
+        if (ok) renderConditions();
+      }, 30 * 1000);
+    }
+
     async function ensureGpsTles() {
+      // Fresh-enough valid cache?
       const cached = loadFromStorage(GPS_TLE_KEY, null);
-      if (cached && cached.fetchedAt && (Date.now() - cached.fetchedAt < 24 * 3600 * 1000) &&
-          Array.isArray(cached.sats) && cached.sats.length > 10) {
+      if (cached && cached.v === 2 && cached.fetchedAt &&
+          (Date.now() - cached.fetchedAt < GPS_TLE_TTL_MS) && validTleShape(cached.sats)) {
         state.gpsTles = cached.sats;
         return true;
       }
-      for (const url of [GPS_TLE_URL, GPS_TLE_URL_DIRECT]) {
+      // Any previously-fetched good set (even stale) beats no data.
+      if (!state.gpsTles) {
+        const lkg = loadFromStorage(GPS_TLE_LKG_KEY, null);
+        if (lkg && lkg.v === 2 && validTleShape(lkg.sats)) state.gpsTles = lkg.sats;
+      }
+
+      for (const url of GPS_TLE_SOURCES) {
         try {
           const res = await fetch(url);
           if (!res.ok) throw new Error('TLE HTTP ' + res.status);
           const sats = parseGpsTleText(await res.text());
           if (sats.length < 20) throw new Error('Too few GPS element sets parsed');
           state.gpsTles = sats;
-          saveToStorage(GPS_TLE_KEY, { fetchedAt: Date.now(), sats });
+          saveToStorage(GPS_TLE_KEY, { v: 2, fetchedAt: Date.now(), sats });
+          saveToStorage(GPS_TLE_LKG_KEY, { v: 2, fetchedAt: Date.now(), sats });
           return true;
         } catch (e) { /* try next source */ }
       }
-      return false;
+      if (!state.gpsTles) scheduleTleRetry();
+      return !!state.gpsTles;
     }
 
     // Simplified Keplerian propagation of GPS element sets -> count of satellites
@@ -1707,6 +1746,9 @@
           if (elevDeg > 10) locked++;
         } catch (err) {}
       }
+      // With ~31 healthy GPS satellites, zero above 5° anywhere on Earth means
+      // the element sets are bad — report unavailable rather than "0".
+      if (visible === 0) return null;
       return { visible, locked };
     }
 
