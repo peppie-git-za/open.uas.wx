@@ -29,7 +29,8 @@
       --border-soft: #2b2f36;
       --text-body: #f3f4f6;
       --text-strong: #f3f4f6;
-      --accent: #65e61c;
+      --accent-base: #65e61c; /* user-chosen accent, set by applyAccent() */
+      --accent: var(--accent-base);
 
       /* Fixed mobile chrome above/below the scrollable main area
          (header + search + status strip + timeline + bottom nav). */
@@ -84,6 +85,38 @@
       --cond-sub-bg: rgba(255, 255, 255, 0.38);
       /* Raw accents are too light on bright surfaces — darken for text/icon use */
       --accent-text: color-mix(in srgb, var(--accent) 68%, #000);
+    }
+
+    /* Ultra Dark theme ("night ops"): minimal light emission — pure black
+       backdrop, near-black cards, dimmed text, low-luminance status colors
+       and a muted accent. Built for dark-adapted eyes. */
+    html.theme-ultra {
+      color-scheme: dark;
+      --bg-app: #000000;
+      --surface-0: #020304;
+      --surface-1: #060809;
+      --surface-2: #0b0e11;
+      --surface-3: #11151a;
+      --nav-bg: #06090b;
+      --border-grid: #14181d;
+      --border-soft: #181d23;
+      --text-body: #96a0ac;
+      --text-strong: #a7b1bd;
+      --c-good: #1b3a25;
+      --c-caution: #3a3014;
+      --c-bad: #3d1d20;
+      --c-info: #12323c;
+      --c-night: #1b1f3d;
+      --c-night-text: #a3abc6;
+      --c-neutral: #1a2029;
+      --c-good-dark: #1b3a25;
+      --c-caution-dark: #3a3014;
+      --c-bad-dark: #3d1d20;
+      --cond-tile-text: #aab4c0;
+      --cond-sub-bg: rgba(255, 255, 255, 0.05);
+      /* Tone the user's accent down toward slate so it doesn't glare */
+      --accent: color-mix(in srgb, var(--accent-base) 62%, #3a414c);
+      --accent-text: var(--accent);
     }
 
     * {
@@ -412,6 +445,121 @@
     html.theme-light #fav-modal input,
     html.theme-light #map-search-input { color: #1a222e; }
     html.theme-light #view-compass-aside .text-white { color: #1a222e; }
+
+    /* Ultra Dark overrides for the Tailwind utilities used across the app */
+    html.theme-ultra .text-white { color: #aab4c0; }
+    html.theme-ultra .text-white\/90 { color: rgba(170, 180, 192, 0.85); }
+    html.theme-ultra .text-white\/80 { color: rgba(170, 180, 192, 0.75); }
+    html.theme-ultra .text-gray-100 { color: #96a0ac; }
+    html.theme-ultra .text-gray-200 { color: #8c96a2; }
+    html.theme-ultra .text-gray-300 { color: #7d8793; }
+    html.theme-ultra .text-gray-400 { color: #636d79; }
+    html.theme-ultra .text-gray-500 { color: #48515c; }
+    html.theme-ultra .text-red-400 { color: #b26262; }
+    html.theme-ultra .text-red-200 { color: #b58e8e; }
+    html.theme-ultra .text-sky-400 { color: #4d8aa8; }
+    html.theme-ultra .text-sky-200 { color: #86a6b8; }
+    html.theme-ultra .text-emerald-400 { color: #4b8c70; }
+    html.theme-ultra .text-yellow-400 { color: #a68a42; }
+    html.theme-ultra .text-purple-200 { color: #9287b0; }
+    html.theme-ultra .hover\:text-gray-200:hover { color: #96a0ac; }
+    html.theme-ultra .hover\:text-white:hover { color: #b6c0cc; }
+    html.theme-ultra .hover\:text-sky-300:hover { color: #63a3c0; }
+    html.theme-ultra .hover\:text-red-300:hover,
+    html.theme-ultra .hover\:text-red-400:hover { color: #c07373; }
+    html.theme-ultra .hover\:text-yellow-400:hover { color: #b2974e; }
+    html.theme-ultra .placeholder-gray-500::placeholder { color: #3d4650; }
+    html.theme-ultra .border-zinc-900 { border-color: #0c0f12; }
+    html.theme-ultra .border-zinc-800 { border-color: #15191e; }
+    html.theme-ultra .border-zinc-700 { border-color: #1b2027; }
+    html.theme-ultra .border-zinc-600 { border-color: #252c35; }
+    html.theme-ultra .border-zinc-700\/80 { border-color: rgba(27, 32, 39, 0.8); }
+    html.theme-ultra .border-zinc-800\/50,
+    html.theme-ultra .border-zinc-800\/60,
+    html.theme-ultra .border-zinc-800\/80 { border-color: rgba(21, 25, 30, 0.8); }
+    html.theme-ultra .border-white\/20 { border-color: rgba(170, 180, 192, 0.14); }
+    html.theme-ultra .border-gray-300 { border-color: #4a545f; }
+    html.theme-ultra .border-emerald-400 { border-color: #3f7d63; }
+    html.theme-ultra .border-emerald-400\/40 { border-color: rgba(63, 125, 99, 0.4); }
+    html.theme-ultra .border-sky-400\/50 { border-color: rgba(77, 138, 168, 0.5); }
+    html.theme-ultra .border-sky-400 { border-color: #3b718c; }
+    html.theme-ultra .border-red-400 { border-color: #8d4a4a; }
+    html.theme-ultra .border-purple-400 { border-color: #5f5385; }
+    html.theme-ultra .border-purple-800 { border-color: #3a3158; }
+    html.theme-ultra .border-sky-800 { border-color: #1d4052; }
+    html.theme-ultra .border-red-800 { border-color: #4c2426; }
+    html.theme-ultra .focus\:border-sky-500:focus,
+    html.theme-ultra .focus-within\:border-sky-500:focus-within { border-color: #3b718c; }
+    html.theme-ultra .ring-white\/40 { --tw-ring-color: rgba(170, 180, 192, 0.25); }
+    html.theme-ultra .bg-zinc-900 { background-color: #0a0d10; }
+    html.theme-ultra .bg-zinc-900\/80 { background-color: rgba(10, 13, 16, 0.8); }
+    html.theme-ultra .bg-zinc-900\/90 { background-color: rgba(10, 13, 16, 0.9); }
+    html.theme-ultra .bg-zinc-800 { background-color: #101418; }
+    html.theme-ultra .bg-zinc-800\/95 { background-color: rgba(16, 20, 24, 0.95); }
+    html.theme-ultra .bg-zinc-700 { background-color: #181d23; }
+    html.theme-ultra .bg-purple-950 { background-color: #1a1230; }
+    html.theme-ultra .bg-purple-950\/50 { background-color: rgba(26, 18, 48, 0.55); }
+    html.theme-ultra .bg-sky-950 { background-color: #0a1b24; }
+    html.theme-ultra .bg-sky-950\/50 { background-color: rgba(10, 27, 36, 0.55); }
+    html.theme-ultra .bg-red-950 { background-color: #2a1315; }
+    html.theme-ultra .bg-red-950\/50 { background-color: rgba(42, 19, 21, 0.55); }
+    html.theme-ultra .bg-sky-600 { background-color: #235a73; }
+    html.theme-ultra .hover\:bg-sky-500:hover { background-color: #2d6f8c; }
+    html.theme-ultra .bg-emerald-400,
+    html.theme-ultra .bg-emerald-500 { background-color: #3f7d63; }
+    html.theme-ultra .bg-amber-400 { background-color: #8f7a3c; }
+    html.theme-ultra .bg-black\/35 { background-color: #0a0d10; }
+    html.theme-ultra .bg-black\/75 { background-color: rgba(0, 0, 0, 0.72); }
+    html.theme-ultra .bg-black\/85 { background-color: rgba(0, 0, 0, 0.86); }
+    html.theme-ultra .hover\:bg-black\/50:hover { background-color: #11161b; }
+    html.theme-ultra .bg-white\/10 { background-color: rgba(170, 180, 192, 0.06); }
+    html.theme-ultra .hover\:bg-white\/15:hover { background-color: rgba(170, 180, 192, 0.08); }
+    html.theme-ultra .hover\:bg-white\/20:hover { background-color: rgba(170, 180, 192, 0.1); }
+    html.theme-ultra .hover\:bg-zinc-800:hover { background-color: #101418; }
+    html.theme-ultra .hover\:bg-zinc-700:hover { background-color: #161b21; }
+    html.theme-ultra .hover\:bg-zinc-900:hover { background-color: #0a0d10; }
+    html.theme-ultra .hover\:bg-purple-900\/60:hover { background-color: rgba(40, 30, 70, 0.6); }
+    html.theme-ultra .hover\:bg-sky-900\/60:hover { background-color: rgba(14, 40, 54, 0.6); }
+    html.theme-ultra .hover\:bg-red-900\/60:hover { background-color: rgba(60, 25, 27, 0.6); }
+
+    /* Ultra Dark: dim the brightly colored graphics */
+    html.theme-ultra #timeline-thumb { background-color: #8e98a4 !important; box-shadow: 0 0 3px rgba(142, 152, 164, 0.35) !important; }
+    html.theme-ultra #timeline-thumb > div { background-color: #8e98a4; }
+    html.theme-ultra #timeline-now-marker { background-color: rgba(142, 152, 164, 0.45); }
+    html.theme-ultra .timeline-sky {
+      background: linear-gradient(90deg,
+        #03050a 0%,
+        #070c16 18%,
+        #121c32 28%,
+        #1f3248 42%,
+        #29445c 52%,
+        #1f3248 64%,
+        #36241d 76%,
+        #0b111c 86%,
+        #03050a 100%
+      );
+    }
+    html.theme-ultra .wind-table thead .banner-row th { background: #181b20; color: #8f99a5; }
+    html.theme-ultra .forecast-row td,
+    html.theme-ultra .wind-table tbody td { color: #a3adb9; }
+    html.theme-ultra .forecast-row.selected-row td { box-shadow: inset 1.5px 0 0 #8e98a4, inset -1.5px 0 0 #8e98a4; }
+    html.theme-ultra .cell-alt { background-color: #2a191b; }
+    html.theme-ultra .leaflet-container { background: #030507; }
+    html.theme-ultra .leaflet-tile-pane { filter: brightness(0.42) saturate(0.45) contrast(1.08); }
+    html.theme-ultra .leaflet-marker-pane { filter: brightness(0.82) saturate(0.85); }
+    html.theme-ultra .leaflet-bar a,
+    html.theme-ultra .leaflet-bar a:hover { background-color: #0b0e12; color: #7c8692; border-bottom-color: #1a1f26; }
+    html.theme-ultra .leaflet-control-attribution { background: rgba(0, 0, 0, 0.55); color: #545d68; }
+    html.theme-ultra .leaflet-control-attribution a { color: #6a7480; }
+    html.theme-ultra #compass-svg { filter: brightness(0.74) saturate(0.88); }
+    html.theme-ultra #cond-weather-icon svg,
+    html.theme-ultra #day-pills svg { filter: brightness(0.76) saturate(0.82); }
+    html.theme-ultra #install-banner { background-color: #080d18; border-color: #1c3a4d; }
+    html.theme-ultra #install-banner > div:first-child { background-color: #05080f; border-color: rgba(63, 125, 99, 0.4); }
+    html.theme-ultra #settings-modal > div > div:first-child,
+    html.theme-ultra #fav-modal > div > div:first-child { background-color: #0a1428; }
+    html.theme-ultra .accent-swatch,
+    html.theme-ultra #set-accent { filter: brightness(0.72) saturate(0.85); }
 
     /* ===== Conditions Overview Screen ===== */
     @media (max-width: 1023.9px) {
@@ -1178,7 +1326,8 @@
             <div>
               <label class="block text-gray-400 mb-1">Theme</label>
               <select id="set-theme" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-white">
-                <option value="dark">Dark (current look)</option>
+                <option value="dark">Dark</option>
+                <option value="ultra">Ultra Dark (night ops)</option>
                 <option value="light">Light</option>
               </select>
             </div>
@@ -1276,7 +1425,7 @@
       altUnit: 'm',
       rainUnit: 'level',   // 'level' | 'mmh'
       units: 'metric',     // 'metric' | 'imperial'
-      theme: 'dark',       // 'dark' | 'light'
+      theme: 'dark',       // 'dark' | 'ultra' | 'light'
       accent: '#65e61c',
       dayViewMode: 'daytime', // 'daytime' | 'all'
       maxWind: 9.5,
@@ -1398,9 +1547,14 @@
     }
 
     function applyTheme() {
-      const light = (state.settings.theme || 'dark') === 'light';
-      const changed = document.documentElement.classList.contains('theme-light') !== light;
-      document.documentElement.classList.toggle('theme-light', light);
+      const theme = ['light', 'ultra'].includes(state.settings.theme) ? state.settings.theme : 'dark';
+      const light = theme === 'light';
+      const ultra = theme === 'ultra';
+      const root = document.documentElement;
+      const changed = root.classList.contains('theme-light') !== light ||
+        root.classList.contains('theme-ultra') !== ultra;
+      root.classList.toggle('theme-light', light);
+      root.classList.toggle('theme-ultra', ultra);
       if (changed) {
         for (const k in _cssVarCache) delete _cssVarCache[k];
       }
@@ -1411,7 +1565,9 @@
 
     function applyAccent() {
       const hex = /^#[0-9a-fA-F]{6}$/.test(state.settings.accent || '') ? state.settings.accent : '#65e61c';
-      document.documentElement.style.setProperty('--accent', hex);
+      // --accent-base is the raw user choice; each theme derives --accent from
+      // it (Ultra Dark tones it down so it doesn't glare in the dark).
+      document.documentElement.style.setProperty('--accent-base', hex);
       // Keep button labels readable: bright accents get near-black text, dark accents get white.
       const n = parseInt(hex.slice(1), 16);
       const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -3040,7 +3196,7 @@
       document.getElementById('set-alt-unit').value = s.altUnit;
       document.getElementById('set-rain-unit').value = s.rainUnit || 'level';
       document.getElementById('set-units').value = isImperial() ? 'imperial' : 'metric';
-      document.getElementById('set-theme').value = s.theme || 'dark';
+      document.getElementById('set-theme').value = ['light', 'ultra'].includes(s.theme) ? s.theme : 'dark';
       document.getElementById('set-accent').value = /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : '#65e61c';
       syncAccentSwatches(document.getElementById('set-accent').value);
       document.getElementById('set-max-wind').value = thresholdToDisplay(s.maxWind, 'wind');
@@ -3062,7 +3218,7 @@
         altUnit: document.getElementById('set-alt-unit').value,
         rainUnit: document.getElementById('set-rain-unit').value,
         units: document.getElementById('set-units').value === 'imperial' ? 'imperial' : 'metric',
-        theme: document.getElementById('set-theme').value === 'light' ? 'light' : 'dark',
+        theme: ['light', 'ultra'].includes(document.getElementById('set-theme').value) ? document.getElementById('set-theme').value : 'dark',
         accent: /^#[0-9a-fA-F]{6}$/.test(document.getElementById('set-accent').value) ? document.getElementById('set-accent').value : DEFAULT_SETTINGS.accent,
         dayViewMode: state.settings.dayViewMode || 'daytime',
         maxWind: thresholdToMetric(parseFloat(document.getElementById('set-max-wind').value) || DEFAULT_SETTINGS.maxWind, 'wind'),
@@ -3147,14 +3303,14 @@
       });
       accentInput.addEventListener('input', () => {
         if (/^#[0-9a-fA-F]{6}$/.test(accentInput.value)) {
-          document.documentElement.style.setProperty('--accent', accentInput.value);
+          document.documentElement.style.setProperty('--accent-base', accentInput.value);
           syncAccentSwatches(accentInput.value);
         }
       });
       document.querySelectorAll('.accent-swatch').forEach(b => {
         b.addEventListener('click', () => {
           accentInput.value = b.dataset.accent;
-          document.documentElement.style.setProperty('--accent', b.dataset.accent);
+          document.documentElement.style.setProperty('--accent-base', b.dataset.accent);
           syncAccentSwatches(b.dataset.accent);
         });
       });
