@@ -402,6 +402,15 @@
     .nav-btn.nav-active:hover { color: var(--accent-text); }
     .hdr-active,
     .hdr-active:hover { color: var(--accent-text); }
+    .repo-link {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
+    }
+    .repo-link:hover { text-decoration-thickness: 2px; }
+    /* Light surfaces need extra darkening on small accent-colored text for AA contrast. */
+    html.theme-light .repo-link { color: color-mix(in srgb, var(--accent) 45%, #000); }
 
     .btn-accent {
       background: var(--accent);
@@ -533,6 +542,13 @@
     html.theme-ultra .hover\:bg-purple-900\/60:hover { background-color: rgba(40, 30, 70, 0.6); }
     html.theme-ultra .hover\:bg-sky-900\/60:hover { background-color: rgba(14, 40, 54, 0.6); }
     html.theme-ultra .hover\:bg-red-900\/60:hover { background-color: rgba(60, 25, 27, 0.6); }
+
+    /* Ultra Dark: dim brightly colored graphics */
+    /* Very narrow phones (< 360px): keep the header controls (incl. GitHub
+       link) on one row by dropping the redundant brand text next to the logo. */
+    @media (max-width: 359.9px) {
+      .hdr-brand-text { display: none; }
+    }
 
     /* Ultra Dark: dim the brightly colored graphics */
     html.theme-ultra #timeline-thumb { background-color: #8e98a4 !important; box-shadow: 0 0 3px rgba(142, 152, 164, 0.35) !important; }
@@ -777,11 +793,11 @@
           <path d="M16 4.5 L28 22.5 L19.2 20.6 L16 23 L12.8 20.6 L4 22.5 Z" fill="var(--accent)"/>
           <path d="M16 8.6 L21.4 16.8 L16 14.8 L10.6 16.8 Z" fill="var(--bg-app)"/>
         </svg>
-        <span class="text-[13px] lg:text-sm font-semibold tracking-tight" style="color:var(--text-strong)">open.uas.wx</span>
+        <span class="hdr-brand-text text-[13px] lg:text-sm font-semibold tracking-tight" style="color:var(--text-strong)">open.uas.wx</span>
         <span id="live-dot" title="Live data status" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <!-- Daytime / Whole Day Toggle -->
         <button id="btn-day-toggle" title="Toggle Daytime Only (06:00–20:00) vs Whole Day (24h)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-xs font-medium transition">
           Day
@@ -824,6 +840,15 @@
           </svg>
           <span>Thresholds</span>
         </button>
+
+        <!-- Source code on GitHub -->
+        <a id="btn-github" href="https://github.com/peppie-git-za/open.uas.wx" target="_blank" rel="noopener noreferrer"
+           title="View source on GitHub (opens in a new tab)" aria-label="open.uas.wx source code on GitHub"
+           class="p-1.5 rounded-md hover:bg-white/15 active:scale-95 transition" style="color:var(--text-body)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="block">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+        </a>
 
         <button id="btn-refresh" title="Refresh Forecast" class="p-1.5 rounded-md hover:bg-white/15 active:scale-95 transition" style="color:var(--text-body)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1362,6 +1387,19 @@
                 <button type="button" class="accent-swatch" data-accent="#fb7185" style="background:#fb7185" title="Rose"></button>
               </div>
             </div>
+          </div>
+
+          <div class="border-t border-zinc-800 pt-3 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-gray-400">Source Code</span>
+            <a id="link-settings-github" href="https://github.com/peppie-git-za/open.uas.wx" target="_blank" rel="noopener noreferrer"
+               title="Open the open.uas.wx repository on GitHub (opens in a new tab)"
+               class="repo-link inline-flex items-center gap-1.5 text-[11px] font-medium min-w-0">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="shrink-0">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              <span class="truncate">peppie-git-za/open.uas.wx</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
 
           <div class="border-t border-zinc-800 pt-3 flex items-center justify-between gap-2">
