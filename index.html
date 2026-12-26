@@ -293,6 +293,103 @@
       50% { transform: scale(1.1); opacity: 1; }
     }
     .anim-sun { animation: sunGlow 2.4s ease-in-out infinite; }
+
+    /* ===== Conditions Overview Screen ===== */
+    @media (max-width: 1023.9px) {
+      .cond-hidden-mobile { display: none !important; }
+    }
+
+    .cond-banner {
+      margin: 8px 10px;
+      padding: 14px 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: clamp(22px, 7vw, 34px);
+      font-weight: 600;
+      color: #171717;
+      transition: background-color 0.25s ease;
+    }
+
+    .cond-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 2px 10px 8px;
+    }
+
+    .cond-tile {
+      border-radius: 10px;
+      min-height: 104px;
+      padding: 8px 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #171717;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .cond-tile-title { font-size: 14px; font-weight: 600; }
+
+    .cond-tile-value {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.05;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cond-tile-value .cond-unit { font-size: 14px; font-weight: 500; margin-left: 4px; }
+
+    .cond-tile-icon {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cond-sub {
+      width: calc(100% + 12px);
+      margin: 6px -6px -10px;
+      padding: 4px 0;
+      text-align: center;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    .cond-sun-times {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .cond-sun-times .cond-sun-ico { display: inline-block; width: 20px; text-align: center; font-size: 15px; }
+
+    .cond-good { background: #8df08a; }
+    .cond-caution { background: #f6e05e; }
+    .cond-bad { background: #f28b8b; }
+    .cond-info { background: #cffafe; }
+    .cond-night { background: #312e81; color: #e5e7eb; }
+    .cond-neutral { background: #cbd5e1; }
+
+    @media (min-width: 1024px) {
+      .cond-banner { margin: 6px 8px; padding: 8px 10px; font-size: 22px; border-radius: 10px; }
+      .cond-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 2px 8px 8px; }
+      .cond-tile { min-height: 88px; padding: 6px 4px 8px; }
+      .cond-tile-value { font-size: 20px; }
+      .cond-tile-title { font-size: 12px; }
+      .cond-sun-times { font-size: 14px; gap: 2px; }
+      .cond-sub { font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -320,6 +417,11 @@
         <!-- Daytime / Whole Day Toggle -->
         <button id="btn-day-toggle" title="Toggle Daytime Only (06:00–20:00) vs Whole Day (24h)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-amber-300 text-xs font-medium transition">
           Day
+        </button>
+
+        <!-- Metric / US Imperial Units Toggle -->
+        <button id="btn-units-toggle" title="Toggle Metric / US Imperial units (°F, mph, miles)" class="px-2 py-1 rounded-md bg-black/35 hover:bg-black/50 border border-white/20 text-sky-300 text-xs font-medium transition">
+          °C
         </button>
 
         <!-- Single Compact Weather Model Dropdown Button -->
@@ -408,11 +510,99 @@
     </div>
 
     <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto lg:overflow-hidden scroll-area bg-black relative lg:grid lg:grid-cols-12 lg:gap-2 lg:p-2">
+    <main class="flex-1 overflow-y-auto lg:overflow-hidden scroll-area bg-black relative lg:grid lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-2 lg:p-2">
       <div id="loading-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center gap-2">
         <div class="w-7 h-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
         <span class="text-xs text-gray-300">Fetching forecast data...</span>
       </div>
+
+      <!-- PANEL 0: CONDITIONS OVERVIEW (first mobile tab; full-width dashboard row on desktop) -->
+      <section id="view-conditions" class="cond-hidden-mobile w-full lg:col-span-12 lg:block lg:border lg:border-zinc-800 lg:rounded-lg bg-black">
+        <div class="text-center text-[13px] text-gray-400 pt-2.5 px-3" id="cond-updated">Last update: —</div>
+        <div id="cond-alert-row" class="hidden text-center text-[13px] font-semibold text-red-400 px-3 pt-1">⚠ 0 weather alerts</div>
+
+        <div id="cond-banner" class="cond-banner cond-good">Good To Fly</div>
+
+        <div class="cond-grid">
+          <div class="cond-tile cond-info" id="cond-tile-weather">
+            <div class="cond-tile-title">Weather</div>
+            <div class="cond-tile-icon" id="cond-weather-icon"></div>
+          </div>
+
+          <div class="cond-tile cond-caution" id="cond-tile-sun">
+            <div class="cond-tile-title">Sun</div>
+            <div class="cond-sun-times">
+              <div><span class="cond-sun-ico">↑</span><span id="cond-sun-rise">—</span></div>
+              <div><span class="cond-sun-ico">↓</span><span id="cond-sun-set">—</span></div>
+            </div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-temp-tile">
+            <div class="cond-tile-title">Temperature</div>
+            <div class="cond-tile-value" id="cond-temp-val">—</div>
+            <div class="cond-sub" id="cond-dew">Dew Point: —</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-wind-tile">
+            <div class="cond-tile-title">Wind</div>
+            <div class="cond-tile-value" id="cond-wind-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-gusts-tile">
+            <div class="cond-tile-title">Gusts</div>
+            <div class="cond-tile-value" id="cond-gusts-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-dir-tile">
+            <div class="cond-tile-title">Wind Dir.</div>
+            <div class="cond-tile-icon">
+              <svg viewBox="0 0 100 100" width="64" height="64">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="2 6"/>
+                <text x="50" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">N</text>
+                <text x="88" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="#374151">E</text>
+                <text x="50" y="92" text-anchor="middle" font-size="10" font-weight="600" fill="#374151">S</text>
+                <text x="12" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="#374151">W</text>
+                <g id="cond-dir-arrow">
+                  <line x1="50" y1="68" x2="50" y2="36" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+                  <polygon points="50,26 42,41 58,41" fill="#111827"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-precip-tile">
+            <div class="cond-tile-title">Precip Prob</div>
+            <div class="cond-tile-value" id="cond-precip-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-cloud-tile">
+            <div class="cond-tile-title">Cloud Cover</div>
+            <div class="cond-tile-value" id="cond-cloud-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-vis-tile">
+            <div class="cond-tile-title">Visibility</div>
+            <div class="cond-tile-value" id="cond-vis-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-satsvis-tile">
+            <div class="cond-tile-title">Visible Sats</div>
+            <div class="cond-tile-value" id="cond-satsvis-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-kp-tile">
+            <div class="cond-tile-title">Kp</div>
+            <div class="cond-tile-value" id="cond-kp-val">—</div>
+          </div>
+
+          <div class="cond-tile cond-good" id="cond-satslock-tile">
+            <div class="cond-tile-title">Sats Locked</div>
+            <div class="cond-tile-value" id="cond-satslock-val">—</div>
+          </div>
+        </div>
+
+        <div id="cond-nfz-row" class="hidden text-center text-[13px] font-semibold text-red-400 pb-2 px-3">⚠ 0 DJI NFZs nearby</div>
+      </section>
 
       <!-- PANEL 1: FORECAST TABLE -->
       <section id="view-forecast" class="w-full lg:col-span-5 lg:block lg:h-full lg:overflow-y-auto scroll-area lg:border lg:border-zinc-800 lg:rounded-lg bg-black">
@@ -431,11 +621,11 @@
             <tr>
               <th><div class="forecast-th-text">Time</div></th>
               <th class="cursor-pointer" id="th-wind-click" title="Arrows show direction wind is blowing TO. Tap to change altitude."><div class="forecast-th-text" id="th-wind-label">Wind-Gust<br/><span class="text-[9.5px] font-normal text-gray-400">m/s @ 50m (to)</span></div></th>
-              <th><div class="forecast-th-text">Temp<br/><span class="text-[9.5px] font-normal text-gray-400">°C</span></div></th>
+              <th><div class="forecast-th-text">Temp<br/><span class="text-[9.5px] font-normal text-gray-400" id="th-temp-unit">°C</span></div></th>
               <th><div class="forecast-th-text">Prob<br/><span class="text-[9.5px] font-normal text-gray-400">%</span></div></th>
               <th><div class="forecast-th-text" id="th-rain-label">Rain<br/><span class="text-[9.5px] font-normal text-gray-400">lvl</span></div></th>
               <th><div class="forecast-th-text">Cloud<br/><span class="text-[9.5px] font-normal text-gray-400">%</span></div></th>
-              <th><div class="forecast-th-text">Vis<br/><span class="text-[9.5px] font-normal text-gray-400">km</span></div></th>
+              <th><div class="forecast-th-text">Vis<br/><span class="text-[9.5px] font-normal text-gray-400" id="th-vis-unit">km</span></div></th>
               <th><div class="forecast-th-text">Kp</div></th>
             </tr>
           </thead>
@@ -630,8 +820,17 @@
     </div>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <nav class="lg:hidden bg-[#1b212c] border-t border-zinc-700/80 grid grid-cols-5 shrink-0 pb-[env(safe-area-inset-bottom)]">
-      <button id="nav-forecast" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[#65e61c] transition">
+    <nav class="lg:hidden bg-[#1b212c] border-t border-zinc-700/80 grid grid-cols-6 shrink-0 pb-[env(safe-area-inset-bottom)]">
+      <button id="nav-conditions" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-[#65e61c] transition">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="7" r="2.6"/>
+          <path d="M8 2.4v1.2M8 10.4v1.2M3.4 7h1.2M11.4 7h1.2M4.9 3.9l.9.9M10.2 9.2l.9.9M4.9 10.1l.9-.9M10.2 4.8l.9-.9"/>
+          <path d="M13.2 20.5h6.1a3.1 3.1 0 0 0 .2-6.2 4.4 4.4 0 0 0-8.5-1.2 3.6 3.6 0 0 0-1.4 7z" fill="currentColor" fill-opacity="0.25"/>
+        </svg>
+        <span class="text-[10px] font-medium">Conditions</span>
+      </button>
+
+      <button id="nav-forecast" class="nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-gray-400 hover:text-gray-200 transition">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
         </svg>
@@ -735,15 +934,22 @@
                 <option value="mmh">Standard (mm/h)</option>
               </select>
             </div>
+            <div>
+              <label class="block text-gray-400 mb-1">Measurement Units</label>
+              <select id="set-units" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-white">
+                <option value="metric">Metric (°C, km)</option>
+                <option value="imperial">US Imperial (°F, mph)</option>
+              </select>
+            </div>
           </div>
 
           <div class="border-t border-zinc-800 pt-3 grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-gray-400 mb-1">Max Wind Speed (m/s)</label>
+              <label class="block text-gray-400 mb-1" id="lbl-max-wind">Max Wind Speed (m/s)</label>
               <input id="set-max-wind" type="number" step="0.5" min="1" max="40" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
-              <label class="block text-gray-400 mb-1">Max Gust Speed (m/s)</label>
+              <label class="block text-gray-400 mb-1" id="lbl-max-gust">Max Gust Speed (m/s)</label>
               <input id="set-max-gust" type="number" step="0.5" min="1" max="50" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
@@ -755,7 +961,7 @@
               <input id="set-max-cloud" type="number" step="5" min="0" max="100" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
-              <label class="block text-gray-400 mb-1">Min Visibility (km)</label>
+              <label class="block text-gray-400 mb-1" id="lbl-min-vis">Min Visibility (km)</label>
               <input id="set-min-vis" type="number" step="0.5" min="0.5" max="30" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
@@ -763,11 +969,11 @@
               <input id="set-max-kp" type="number" step="0.5" min="1" max="9" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
-              <label class="block text-gray-400 mb-1">Min Temp (°C)</label>
+              <label class="block text-gray-400 mb-1" id="lbl-min-temp">Min Temp (°C)</label>
               <input id="set-min-temp" type="number" step="1" min="-30" max="30" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
             <div>
-              <label class="block text-gray-400 mb-1">Max Temp (°C)</label>
+              <label class="block text-gray-400 mb-1" id="lbl-max-temp">Max Temp (°C)</label>
               <input id="set-max-temp" type="number" step="1" min="15" max="55" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
           </div>
@@ -857,6 +1063,7 @@
       windUnit: 'ms',
       altUnit: 'm',
       rainUnit: 'level',   // 'level' | 'mmh'
+      units: 'metric',     // 'metric' | 'imperial'
       dayViewMode: 'daytime', // 'daytime' | 'all'
       maxWind: 9.5,
       maxGust: 13.5,
@@ -895,6 +1102,10 @@
       lastUpdated: null,
       isLive: true,
       kpMap: {},
+      sunTimes: [],
+      utcOffsetSec: null,
+      alerts: null,
+      gpsTles: null,
       mapInstance: null,
       mapMarker: null,
       mapStreetLayer: null,
@@ -975,6 +1186,54 @@
       return 'm/s';
     }
 
+    // =========================================================================
+    // UNITS: METRIC / US IMPERIAL DISPLAY CONVERSION
+    // =========================================================================
+    function isImperial() {
+      return (state.settings.units || 'metric') === 'imperial';
+    }
+
+    function effWindUnit() {
+      return isImperial() ? 'mph' : (state.settings.windUnit || 'ms');
+    }
+
+    function effRainMode() {
+      return isImperial() ? 'inh' : (state.settings.rainUnit || 'level');
+    }
+
+    function effRainLabel() {
+      const m = effRainMode();
+      return m === 'mmh' ? 'mm/h' : m === 'inh' ? 'in/h' : 'lvl';
+    }
+
+    function dispTemp(c) {
+      return isImperial() ? (c * 9 / 5 + 32) : c;
+    }
+
+    function tempUnitLabel() {
+      return isImperial() ? '°F' : '°C';
+    }
+
+    function fmtVisTable(km) {
+      if (isImperial()) return Math.min(15, Math.round(km / 1.609344));
+      return Math.min(24, Math.round(km));
+    }
+
+    // Thresholds are stored internally in metric; convert for display in the settings modal.
+    function thresholdToDisplay(metricVal, kind) {
+      if (!isImperial()) return metricVal;
+      if (kind === 'wind') return +(metricVal * 2.23694).toFixed(1);
+      if (kind === 'vis') return +(metricVal / 1.609344).toFixed(1);
+      return Math.round(metricVal * 9 / 5 + 32);
+    }
+
+    function thresholdToMetric(dispVal, kind) {
+      if (!isImperial()) return dispVal;
+      if (kind === 'wind') return +(dispVal / 2.23694).toFixed(1);
+      if (kind === 'vis') return +(dispVal * 1.609344).toFixed(1);
+      return +(((dispVal - 32) * 5 / 9).toFixed(1));
+    }
+
     function windDirArrow(degFrom) {
       const arrows = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
       const idx = Math.round(((degFrom % 360) / 45)) % 8;
@@ -1003,6 +1262,13 @@
         if (!mm || mm <= 0.02) return { text: '-', ok: isDry };
         if (mm < 0.1) return { text: '<0.1', ok: false };
         return { text: mm.toFixed(1), ok: false };
+      }
+
+      if (rainUnit === 'inh') {
+        if (!mm || mm <= 0.02) return { text: '-', ok: isDry };
+        const inch = mm / 25.4;
+        if (inch < 0.01) return { text: '<0.01', ok: false };
+        return { text: inch.toFixed(2), ok: false };
       }
 
       if (code === 96 || code === 99) return { text: 'Hail', ok: false };
@@ -1046,6 +1312,193 @@
       return +(1.7 + hash * 0.3).toFixed(1);
     }
 
+    // =========================================================================
+    // SUNRISE / SUNSET (Open-Meteo daily, with offline solar-math fallback)
+    // =========================================================================
+    function solarEventsUTC(dayAnchorMs, lat, lon) {
+      // Sunrise/sunset via the standard sunrise equation. dayAnchorMs = any ms
+      // inside the target local calendar day; results are UTC ms for that day.
+      const j2000Ms = Date.UTC(2000, 0, 1, 12, 0, 0);
+      const utcMidnight = Math.floor(dayAnchorMs / 86400000) * 86400000;
+      const n = (utcMidnight - j2000Ms) / 86400000 + 0.5; // days since J2000 noon for this UTC date
+      const Mr = (357.5291 + 0.98560028 * n) * Math.PI / 180;
+      const C = 1.9148 * Math.sin(Mr) + 0.02 * Math.sin(2 * Mr) + 0.0003 * Math.sin(3 * Mr);
+      const lambda = ((Mr * 180 / Math.PI) + C + 180 + 102.9372) % 360;
+      const lr = lambda * Math.PI / 180;
+      // Solar noon is earlier in the UTC day for east longitude, later for west.
+      const Jtransit = 2451545.0 + n - lon / 360 + 0.0053 * Math.sin(Mr) - 0.0069 * Math.sin(2 * lr);
+      const delta = Math.asin(Math.sin(lr) * Math.sin(23.44 * Math.PI / 180));
+      const phi = lat * Math.PI / 180;
+      const cosW = (Math.sin(-0.833 * Math.PI / 180) - Math.sin(phi) * Math.sin(delta)) / (Math.cos(phi) * Math.cos(delta));
+      if (cosW > 1 || cosW < -1) return null; // polar day/night
+      const w0 = Math.acos(cosW) * 180 / Math.PI;
+      const Jrise = Jtransit - w0 / 360;
+      const Jset = Jtransit + w0 / 360;
+      return { riseMs: (Jrise - 2440587.5) * 86400000, setMs: (Jset - 2440587.5) * 86400000 };
+    }
+
+    function fmtHmFromUtcMs(ms, offsetSec) {
+      const d = new Date(ms + offsetSec * 1000);
+      return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    }
+
+    function hourFromUtcMs(ms, offsetSec) {
+      const d = new Date(ms + offsetSec * 1000);
+      return d.getUTCHours() + d.getUTCMinutes() / 60;
+    }
+
+    function parseHmToHour(hm) {
+      if (!hm || hm === '—' || !hm.includes(':')) return null;
+      const [hh, mm] = hm.split(':').map(v => parseInt(v, 10));
+      if (isNaN(hh)) return null;
+      return hh + (isNaN(mm) ? 0 : mm / 60);
+    }
+
+    function computeFallbackSunTimes(lat, lon, utcOffsetSec) {
+      const off = utcOffsetSec ?? (-(new Date().getTimezoneOffset()) * 60);
+      const times = [];
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const anchor = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12, 0, 0).getTime();
+        const ev = solarEventsUTC(anchor, lat, lon);
+        times.push({
+          rise: ev ? fmtHmFromUtcMs(ev.riseMs, off) : '—',
+          set: ev ? fmtHmFromUtcMs(ev.setMs, off) : '—',
+          riseH: ev ? hourFromUtcMs(ev.riseMs, off) : null,
+          setH: ev ? hourFromUtcMs(ev.setMs, off) : null
+        });
+      }
+      return times;
+    }
+
+    // =========================================================================
+    // GPS SATELLITES (real TLE element sets -> visible / locked counts)
+    // =========================================================================
+    // Source: CelesTrak's operational GPS element sets (correct RAANs across all
+    // six planes), fetched through r.jina.ai because CelesTrak sends no CORS
+    // headers of its own. Parsed with whitespace-tolerant regexes and paired by
+    // catalog number, since the proxy may collapse newlines.
+    const GPS_TLE_KEY = 'openuaswx_gps_tles';
+    const GPS_TLE_URL = 'https://r.jina.ai/https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle';
+    const GPS_TLE_URL_DIRECT = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=tle';
+
+    function parseGpsTleText(text) {
+      const sats = [];
+      const epochs = {};
+      let m;
+      const l1Re = /1 (\d{5})[UC]\s+\d{5}[A-Z]?\s+(\d{2})(\d{3}\.\d{4,8})/g;
+      while ((m = l1Re.exec(text)) !== null) {
+        const yy = parseInt(m[2], 10);
+        const year = yy < 57 ? 2000 + yy : 1900 + yy;
+        epochs[m[1]] = Date.UTC(year, 0, 1) + (parseFloat(m[3]) - 1) * 86400000;
+      }
+      const l2Re = /2 (\d{5})\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d{7})\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)/g;
+      while ((m = l2Re.exec(text)) !== null) {
+        const cat = m[1];
+        if (epochs[cat] === undefined) continue;
+        const inc = parseFloat(m[2]), raan = parseFloat(m[3]);
+        const ecc = parseFloat('0.' + m[4]);
+        const argp = parseFloat(m[5]), ma0 = parseFloat(m[6]), mm = parseFloat(m[7]);
+        if ([inc, raan, ecc, argp, ma0, mm].some(v => isNaN(v))) continue;
+        if (Math.abs(mm - 2.0056) > 0.01) continue; // keep only GPS semi-synchronous orbits
+        sats.push({ cat, epochMs: epochs[cat], inc, raan, ecc, argp, ma0, mm });
+      }
+      return sats;
+    }
+
+    async function ensureGpsTles() {
+      const cached = loadFromStorage(GPS_TLE_KEY, null);
+      if (cached && cached.fetchedAt && (Date.now() - cached.fetchedAt < 24 * 3600 * 1000) &&
+          Array.isArray(cached.sats) && cached.sats.length > 10) {
+        state.gpsTles = cached.sats;
+        return true;
+      }
+      for (const url of [GPS_TLE_URL, GPS_TLE_URL_DIRECT]) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('TLE HTTP ' + res.status);
+          const sats = parseGpsTleText(await res.text());
+          if (sats.length < 20) throw new Error('Too few GPS element sets parsed');
+          state.gpsTles = sats;
+          saveToStorage(GPS_TLE_KEY, { fetchedAt: Date.now(), sats });
+          return true;
+        } catch (e) { /* try next source */ }
+      }
+      return false;
+    }
+
+    // Simplified Keplerian propagation of GPS element sets -> count of satellites
+    // above the observer's horizon (visible >5°, typical receiver lock mask >10°).
+    function gpsSatCounts(lat, lon, whenMs) {
+      if (!state.gpsTles || state.gpsTles.length < 10) return null;
+      let visible = 0, locked = 0;
+      const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180;
+      const aE = 6378.137, e2 = 0.00669437999014;
+      const N = aE / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi));
+      const ox = N * Math.cos(phi) * Math.cos(lam);
+      const oy = N * Math.cos(phi) * Math.sin(lam);
+      const oz = N * (1 - e2) * Math.sin(phi);
+      const ux = Math.cos(phi) * Math.cos(lam), uy = Math.cos(phi) * Math.sin(lam), uz = Math.sin(phi);
+
+      const dDays = whenMs / 86400000 + 2440587.5 - 2451545.0; // days since J2000
+      const gmst = ((280.46061837 + 360.98564736629 * dDays) % 360) * Math.PI / 180;
+      const MU = 398600.4418; // km^3/s^2
+
+      for (const p of state.gpsTles) {
+        try {
+          const tMin = (whenMs - p.epochMs) / 60000;
+          const nRadS = p.mm * 2 * Math.PI / 86400;
+          const aKm = Math.cbrt(MU / (nRadS * nRadS));
+          const nRadMin = p.mm * 2 * Math.PI / 1440;
+          const M = ((p.ma0 * Math.PI / 180 + nRadMin * tMin) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+
+          let E = M;
+          for (let k = 0; k < 8; k++) {
+            E = E - (E - p.ecc * Math.sin(E) - M) / (1 - p.ecc * Math.cos(E));
+          }
+          const nu = 2 * Math.atan2(Math.sqrt(1 + p.ecc) * Math.sin(E / 2), Math.sqrt(1 - p.ecc) * Math.cos(E / 2));
+          const u = nu + p.argp * Math.PI / 180;
+          const r = aKm * (1 - p.ecc * Math.cos(E));
+          const incR = p.inc * Math.PI / 180, raanR = p.raan * Math.PI / 180;
+
+          const xi = r * (Math.cos(raanR) * Math.cos(u) - Math.sin(raanR) * Math.sin(u) * Math.cos(incR));
+          const yi = r * (Math.sin(raanR) * Math.cos(u) + Math.cos(raanR) * Math.sin(u) * Math.cos(incR));
+          const zi = r * Math.sin(u) * Math.sin(incR);
+
+          const xe = xi * Math.cos(gmst) + yi * Math.sin(gmst);
+          const ye = -xi * Math.sin(gmst) + yi * Math.cos(gmst);
+          const ze = zi;
+
+          const rx = xe - ox, ry = ye - oy, rz = ze - oz;
+          const rLen = Math.hypot(rx, ry, rz);
+          if (!rLen) continue;
+          const elevDeg = Math.asin((rx * ux + ry * uy + rz * uz) / rLen) * 180 / Math.PI;
+          if (elevDeg > 5) visible++;
+          if (elevDeg > 10) locked++;
+        } catch (err) {}
+      }
+      return { visible, locked };
+    }
+
+    // =========================================================================
+    // WEATHER ALERTS (NWS API covers US points; other regions have no free feed)
+    // =========================================================================
+    async function fetchWeatherAlerts(lat, lon) {
+      state.alerts = null;
+      renderConditions();
+      const inUS = lon <= -60 && lon >= -180 && lat >= 15 && lat <= 73;
+      if (!inUS) return;
+      try {
+        const res = await fetch(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`);
+        if (!res.ok) throw new Error('Alerts HTTP ' + res.status);
+        const data = await res.json();
+        state.alerts = (data.features || []).map(f => f?.properties?.event).filter(Boolean);
+      } catch (e) {
+        state.alerts = null;
+      }
+      renderConditions();
+    }
+
     async function fetchForecast(lat, lon, displayName) {
       const overlay = document.getElementById('loading-overlay');
       overlay.classList.remove('hidden');
@@ -1061,8 +1514,8 @@
 
       const modelParam = state.weatherSource !== 'best_match' ? `&models=${state.weatherSource}` : '';
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-        `&hourly=temperature_2m,temperature_80m,temperature_120m,temperature_180m,precipitation_probability,precipitation,cloud_cover,visibility,weather_code,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,wind_direction_10m,wind_direction_80m,wind_direction_120m,wind_direction_180m,wind_gusts_10m` +
-        `&wind_speed_unit=ms&timezone=auto&forecast_days=7${modelParam}`;
+        `&hourly=temperature_2m,temperature_80m,temperature_120m,temperature_180m,precipitation_probability,precipitation,cloud_cover,visibility,weather_code,dew_point_2m,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,wind_direction_10m,wind_direction_80m,wind_direction_120m,wind_direction_180m,wind_gusts_10m` +
+        `&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto&forecast_days=7${modelParam}`;
 
       try {
         await fetchKpForecast();
@@ -1072,12 +1525,23 @@
         if (!data.hourly || !data.hourly.time) throw new Error('Malformed forecast payload');
 
         state.timezoneAbbr = data.timezone_abbreviation || 'LOCAL';
+        state.utcOffsetSec = data.utc_offset_seconds ?? (-(new Date().getTimezoneOffset()) * 60);
+        if (data.daily && data.daily.sunrise) {
+          state.sunTimes = data.daily.sunrise.map((s, i) => {
+            const rise = (s || '').slice(11, 16) || '—';
+            const set = (data.daily.sunset?.[i] || '').slice(11, 16) || '—';
+            return { rise, set, riseH: parseHmToHour(rise), setH: parseHmToHour(set) };
+          });
+        } else {
+          state.sunTimes = computeFallbackSunTimes(lat, lon, state.utcOffsetSec);
+        }
         state.days = buildDaysFromOpenMeteo(data.hourly);
         state.isLive = true;
         state.lastUpdated = new Date();
         updateLiveIndicator(true);
       } catch (err) {
         state.days = buildFallbackDays(lat, lon);
+        state.sunTimes = computeFallbackSunTimes(lat, lon, state.utcOffsetSec ?? (-(new Date().getTimezoneOffset()) * 60));
         state.timezoneAbbr = 'LOCAL';
         state.isLive = false;
         state.lastUpdated = new Date();
@@ -1086,6 +1550,8 @@
       } finally {
         overlay.classList.add('hidden');
         renderAll();
+        fetchWeatherAlerts(lat, lon);
+        ensureGpsTles().then(ok => { if (ok) renderConditions(); });
       }
     }
 
@@ -1113,6 +1579,7 @@
           const t80 = h.temperature_80m?.[i] ?? (t2 - 0.6);
           const t120 = h.temperature_120m?.[i] ?? (t2 - 1.0);
           const t180 = h.temperature_180m?.[i] ?? (t2 - 1.5);
+          const dew = h.dew_point_2m?.[i] ?? (t2 - 2.5);
 
           const g10 = h.wind_gusts_10m?.[i] ?? w10 * 1.45;
           const gustRatio = w10 > 0.3 ? Math.max(1.15, Math.min(2.1, g10 / w10)) : 1.35;
@@ -1130,6 +1597,7 @@
             w10, w80, w120, w180,
             d10, d80, d120, d180,
             t2, t80, t120, t180,
+            dew,
             g10,
             gustRatio,
             precipProb,
@@ -1175,6 +1643,7 @@
             w10, w80, w120, w180,
             d10: 145, d80: 150, d120: 155, d180: 160,
             t2, t80: t2 - 0.7, t120: t2 - 1.1, t180: t2 - 1.6,
+            dew: +(t2 - 3).toFixed(1),
             g10,
             gustRatio: 1.42,
             precipProb: isThunderDay ? 75 : (isRainDay ? 60 : 5),
@@ -1255,7 +1724,7 @@
       const okWindGust = altVals.wind <= s.maxWind && altVals.gust <= s.maxGust;
       const okTemp = h.t2 >= s.minTemp && h.t2 <= s.maxTemp;
       const okPrecipProb = h.precipProb <= s.maxPrecipProb;
-      const precipInfo = formatRainDisplay(h.precipMm, h.wmoCode, s.rainUnit);
+      const precipInfo = formatRainDisplay(h.precipMm, h.wmoCode, effRainMode());
       const okPrecip = precipInfo.ok;
       const okCloud = h.cloud <= s.maxCloud;
       const okVis = h.visKm >= s.minVis;
@@ -1323,11 +1792,47 @@
     // RENDERING
     // =========================================================================
     function renderAll() {
+      updateUnitChrome();
       renderForecastTable();
       renderWindProfile();
       renderCompassAndStats();
       renderTimeline();
       renderDayPills();
+      renderConditions();
+    }
+
+    // Static unit-dependent chrome: top-bar toggle label, table header units,
+    // settings modal threshold labels (thresholds themselves stay metric internally).
+    function updateUnitChrome() {
+      const imperial = isImperial();
+      const unitsBtn = document.getElementById('btn-units-toggle');
+      if (unitsBtn) {
+        unitsBtn.textContent = imperial ? '°F' : '°C';
+        unitsBtn.title = imperial
+          ? 'Units: US Imperial (°F, mph, miles) — tap to switch to Metric'
+          : 'Units: Metric (°C, km) — tap to switch to US Imperial';
+      }
+
+      const u = effWindUnit();
+      const s = state.settings;
+      const altLbl = formatAltLabel(s.forecastAltM, s.altUnit);
+      const thWind = document.getElementById('th-wind-label');
+      if (thWind) thWind.innerHTML = `Wind-Gust<br/><span class="text-[9.5px] font-normal text-gray-400">${windUnitLabel(u)} @ ${altLbl} (to)</span>`;
+      const thRain = document.getElementById('th-rain-label');
+      if (thRain) thRain.innerHTML = `Rain<br/><span class="text-[9.5px] font-normal text-gray-400">${effRainLabel()}</span>`;
+      const thTemp = document.getElementById('th-temp-unit');
+      if (thTemp) thTemp.textContent = imperial ? '°F' : '°C';
+      const thVis = document.getElementById('th-vis-unit');
+      if (thVis) thVis.textContent = imperial ? 'mi' : 'km';
+
+      const lw = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      lw('lbl-max-wind', `Max Wind Speed (${windUnitLabel(u)})`);
+      lw('lbl-max-gust', `Max Gust Speed (${windUnitLabel(u)})`);
+      lw('lbl-min-vis', `Min Visibility (${imperial ? 'miles' : 'km'})`);
+      lw('lbl-min-temp', `Min Temp (${imperial ? '°F' : '°C'})`);
+      lw('lbl-max-temp', `Max Temp (${imperial ? '°F' : '°C'})`);
+      const unitsSel = document.getElementById('set-units');
+      if (unitsSel) unitsSel.value = imperial ? 'imperial' : 'metric';
     }
 
     function renderForecastTable() {
@@ -1335,11 +1840,7 @@
       const day = state.days[state.selectedDayIdx];
       if (!day) return;
 
-      const u = state.settings.windUnit;
-      const altM = state.settings.forecastAltM;
-      document.getElementById('th-wind-label').innerHTML = `Wind-Gust<br/><span class="text-[9.5px] font-normal text-gray-400">${windUnitLabel(u)} @ ${altM}m (to)</span>`;
-      document.getElementById('th-rain-label').innerHTML = `Rain<br/><span class="text-[9.5px] font-normal text-gray-400">${state.settings.rainUnit === 'mmh' ? 'mm/h' : 'lvl'}</span>`;
-
+      const u = effWindUnit();
       const isDaytimeOnly = (state.settings.dayViewMode || 'daytime') === 'daytime';
       const visibleHours = isDaytimeOnly ? day.hours.filter(h => h.hour >= 6 && h.hour <= 20) : day.hours;
       let html = '';
@@ -1352,13 +1853,13 @@
         const arrow = windDirArrow(ev.altVals.dir);
         const degFrom = Math.round(ev.altVals.dir);
         const degTo = (degFrom + 180) % 360;
-        const visDisp = Math.min(24, Math.round(h.visKm));
+        const visDisp = fmtVisTable(h.visKm);
 
         html += `
           <tr class="forecast-row ${isSelected ? 'selected-row' : ''}" data-hour="${h.hour}">
             <td class="cell-time">${timeStr}</td>
             <td class="${ev.okWindGust ? 'cell-green' : 'cell-red'}" title="Blowing from ${compassCardinal(degFrom)} (${degFrom}°) to ${compassCardinal(degTo)} (${degTo}°)">${wDisp}-${gDisp} ${arrow}</td>
-            <td class="${ev.okTemp ? 'cell-green' : 'cell-red'}">${Math.round(h.t2)}°C</td>
+            <td class="${ev.okTemp ? 'cell-green' : 'cell-red'}">${Math.round(dispTemp(h.t2))}${tempUnitLabel()}</td>
             <td class="${ev.okPrecipProb ? 'cell-green' : 'cell-red'}">${Math.round(h.precipProb)}%</td>
             <td class="${ev.okPrecip ? 'cell-green' : 'cell-red'}">${ev.precipInfo.text}</td>
             <td class="${ev.okCloud ? 'cell-green' : 'cell-red'}">${Math.round(h.cloud)}%</td>
@@ -1390,7 +1891,7 @@
         `${weekday} ${day.dateStr}: ${timeStr} ${state.timezoneAbbr}`;
 
       const altsM = state.showHigherAltitudes ? ALTITUDES_EXTENDED_M : ALTITUDES_STANDARD_M;
-      const u = state.settings.windUnit;
+      const u = effWindUnit();
       const uLabel = windUnitLabel(u);
       const s = state.settings;
 
@@ -1411,7 +1912,7 @@
             <td class="cell-alt">${formatAltLabel(altM, s.altUnit)}</td>
             <td class="${okWind ? 'cell-green' : 'cell-red'}" title="From ${compassCardinal(degFrom)} to ${compassCardinal(degTo)}">${wDisp} ${uLabel} ${arrow}</td>
             <td class="${okGust ? 'cell-green' : 'cell-red'}" title="From ${compassCardinal(degFrom)} to ${compassCardinal(degTo)}">${gDisp} ${uLabel} ${arrow}</td>
-            <td class="${okTemp ? 'cell-green' : 'cell-red'}">${Math.round(vals.temp)}°C</td>
+            <td class="${okTemp ? 'cell-green' : 'cell-red'}">${Math.round(dispTemp(vals.temp))}${tempUnitLabel()}</td>
           </tr>
         `;
       }
@@ -1439,7 +1940,7 @@
       if (!h) return;
 
       const s = state.settings;
-      const u = s.windUnit;
+      const u = effWindUnit();
       const uLabel = windUnitLabel(u);
       const altVals = interpolateAltitudeM(h, s.forecastAltM);
       const v10 = interpolateAltitudeM(h, 10);
@@ -1471,8 +1972,8 @@
       document.getElementById('stat-10m').textContent = `${Math.round(convertWind(v10.wind, u))} ${uLabel}`;
       document.getElementById('stat-120m').textContent = `${Math.round(convertWind(v120.wind, u))} ${uLabel}`;
       document.getElementById('stat-305m').textContent = `${Math.round(convertWind(v305.wind, u))} ${uLabel}`;
-      document.getElementById('stat-temp').textContent = `${Math.round(h.t2)}°C`;
-      document.getElementById('stat-cloud-vis').textContent = `${Math.round(h.cloud)}% / ${Math.min(24, Math.round(h.visKm))}k`;
+      document.getElementById('stat-temp').textContent = `${Math.round(dispTemp(h.t2))}${tempUnitLabel()}`;
+      document.getElementById('stat-cloud-vis').textContent = `${Math.round(h.cloud)}% / ${fmtVisTable(h.visKm)}${isImperial() ? 'mi' : 'k'}`;
       document.getElementById('stat-kp').textContent = h.kp.toFixed(1);
     }
 
@@ -1544,6 +2045,200 @@
     }
 
     // =========================================================================
+    // CONDITIONS OVERVIEW SCREEN
+    // =========================================================================
+    function isHourDaylight(day, hour) {
+      const sun = state.sunTimes[state.days.indexOf(day)];
+      if (!sun || sun.riseH == null || sun.setH == null) return hour >= 6 && hour < 19;
+      return hour >= sun.riseH && hour < sun.setH;
+    }
+
+    function getBigWeatherIconSvg(wmoCode, isDaylight) {
+      const c = wmoCode ?? 0;
+      const s = 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+      const cloud = (col) => `<path d="M17.5 19H7a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9a4 4 0 0 1-.5 10Z" stroke="${col}" ${s}/>`;
+      const sunCore = `<circle cx="12" cy="12" r="4" fill="#fbbf24" fill-opacity="0.4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="#fbbf24" ${s}/>`;
+      const drops = (col) => `
+        <line x1="9" y1="16" x2="8" y2="20" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="13.5" y1="16" x2="12.5" y2="20" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="17.5" y1="16" x2="16.5" y2="20" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+      const flakes = `
+        <line x1="9" y1="15.5" x2="9" y2="20.5" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="7" y1="16.8" x2="11" y2="19.2" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="11" y1="16.8" x2="7" y2="19.2" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="15.5" y1="15.5" x2="15.5" y2="20.5" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="13.5" y1="16.8" x2="17.5" y2="19.2" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="17.5" y1="16.8" x2="13.5" y2="19.2" stroke="#bfdbfe" stroke-width="1.6" stroke-linecap="round"/>`;
+      const svgOpen = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none">';
+
+      if (c === 0 || c === 1) {
+        return isDaylight
+          ? `${svgOpen}${sunCore}</svg>`
+          : `${svgOpen}<path d="M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2Z" stroke="#e2e8f0" ${s}/></svg>`;
+      }
+      if (c === 2) {
+        return `${svgOpen}<circle cx="17.2" cy="6.2" r="2.6" fill="#fbbf24" fill-opacity="0.55"/><path d="M17.2 1.8v1M17.2 9.6v1M13.5 6.2h1M20 6.2h1M14.5 3.4l.8.8M19.2 8.2l.8.8M14.5 9l.8-.8M19.2 4.2l.8-.8" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>${cloud('#9ca3af')}</svg>`;
+      }
+      if (c === 3) return `${svgOpen}${cloud('#9ca3af')}</svg>`;
+      if (c === 45 || c === 48) {
+        return `${svgOpen}${cloud('#9ca3af')}<path d="M7.5 21.5h9M9 23.5h6" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+      }
+      if ((c >= 51 && c <= 57) || c === 61 || c === 80) {
+        return `${svgOpen}${cloud('#9ca3af')}${drops('#38bdf8')}</svg>`;
+      }
+      if (c === 63 || c === 65 || c === 81 || c === 82 || c === 66 || c === 67) {
+        return `${svgOpen}${cloud('#9ca3af')}${drops('#38bdf8')}${drops('#38bdf8')}</svg>`;
+      }
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
+        return `${svgOpen}${cloud('#9ca3af')}${flakes}</svg>`;
+      }
+      if (c >= 95) {
+        return `${svgOpen}${cloud('#9ca3af')}<polygon points="12.5,12 8.5,18.5 11.5,18.5 10,23 15.5,16 12.5,16" fill="#facc15"/></svg>`;
+      }
+      return `${svgOpen}${cloud('#9ca3af')}</svg>`;
+    }
+
+    function tileStatus(ok, near) {
+      return ok ? 'cond-good' : (near ? 'cond-caution' : 'cond-bad');
+    }
+
+    function setCondTile(id, status, valHtml) {
+      const tile = document.getElementById(id);
+      if (!tile) return;
+      tile.className = `cond-tile ${status}`;
+      const val = tile.querySelector('.cond-tile-value');
+      if (val && valHtml !== undefined) val.innerHTML = valHtml;
+    }
+
+    function renderConditions() {
+      const day = state.days[state.selectedDayIdx];
+      const h = day ? (day.hours[state.selectedHour] || day.hours[0]) : null;
+
+      const updEl = document.getElementById('cond-updated');
+      if (updEl) {
+        if (state.lastUpdated) {
+          const min = Math.floor((Date.now() - state.lastUpdated.getTime()) / 60000);
+          updEl.textContent = min < 1 ? 'Last update: just now'
+            : min === 1 ? 'Last update: 1 minute ago'
+            : `Last update: ${min} minutes ago`;
+        } else {
+          updEl.textContent = 'Last update: —';
+        }
+      }
+
+      const alertRow = document.getElementById('cond-alert-row');
+      if (alertRow) {
+        if (Array.isArray(state.alerts) && state.alerts.length) {
+          alertRow.textContent = `⚠ ${state.alerts.length} weather alert${state.alerts.length > 1 ? 's' : ''}`;
+          alertRow.title = state.alerts.join(' · ');
+          alertRow.classList.remove('hidden');
+        } else {
+          alertRow.classList.add('hidden');
+        }
+      }
+
+      const nfzRow = document.getElementById('cond-nfz-row');
+      if (nfzRow) {
+        if (state.nfzCount != null && state.nfzCount > 0) {
+          nfzRow.textContent = `⚠ ${state.nfzCount} DJI NFZ${state.nfzCount > 1 ? 's' : ''} nearby`;
+          nfzRow.classList.remove('hidden');
+        } else {
+          nfzRow.classList.add('hidden');
+        }
+      }
+
+      if (!h) {
+        const banner = document.getElementById('cond-banner');
+        if (banner) banner.textContent = 'Loading forecast…';
+        return;
+      }
+
+      const ev = evaluateHour(h);
+      const s = state.settings;
+
+      const banner = document.getElementById('cond-banner');
+      banner.textContent = ev.goodToFly ? 'Good To Fly' : 'Not Good To Fly';
+      banner.className = `cond-banner ${ev.goodToFly ? 'cond-good' : 'cond-bad'}`;
+      banner.title = ev.goodToFly
+        ? 'All flight thresholds met for this hour'
+        : ['Wind/Gust', 'Temp', 'Precip Prob', 'Precip', 'Cloud', 'Visibility', 'Kp']
+            .filter((k, i) => [ev.okWindGust, ev.okTemp, ev.okPrecipProb, ev.okPrecip, ev.okCloud, ev.okVis, ev.okKp][i] === false)
+            .join(', ') + ' outside thresholds';
+
+      const isDay = isHourDaylight(day, h.hour);
+
+      // Weather tile (always informational cyan; night variant dims it)
+      const weatherTile = document.getElementById('cond-tile-weather');
+      weatherTile.className = `cond-tile ${isDay ? 'cond-info' : 'cond-neutral'}`;
+      document.getElementById('cond-weather-icon').innerHTML = getBigWeatherIconSvg(h.wmoCode, isDay);
+      document.getElementById('cond-tile-weather').title = `WMO code ${h.wmoCode}`;
+
+      // Sun tile
+      const sun = state.sunTimes[state.selectedDayIdx];
+      document.getElementById('cond-sun-rise').textContent = sun ? sun.rise : '—';
+      document.getElementById('cond-sun-set').textContent = sun ? sun.set : '—';
+      document.getElementById('cond-tile-sun').className = `cond-tile ${isDay ? 'cond-caution' : 'cond-night'}`;
+
+      // Temperature tile
+      document.getElementById('cond-temp-val').textContent = `${Math.round(dispTemp(h.t2))}${tempUnitLabel()}`;
+      document.getElementById('cond-dew').textContent = `Dew Point: ${Math.round(dispTemp(h.dew ?? (h.t2 - 2.5)))}${tempUnitLabel()}`;
+      const tempStatus = tileStatus(
+        h.t2 >= s.minTemp && h.t2 <= s.maxTemp,
+        h.t2 >= s.minTemp - 3 && h.t2 <= s.maxTemp + 3
+      );
+      setCondTile('cond-temp-tile', tempStatus);
+
+      // Wind / Gusts tiles (at the forecast altitude used by the rest of the app)
+      const u = effWindUnit();
+      const windDisp = `${Math.round(convertWind(ev.altVals.wind, u))}<span class="cond-unit">${windUnitLabel(u)}</span>`;
+      const gustDisp = `${Math.round(convertWind(ev.altVals.gust, u))}<span class="cond-unit">${windUnitLabel(u)}</span>`;
+      setCondTile('cond-wind-tile',
+        tileStatus(ev.altVals.wind <= s.maxWind, ev.altVals.wind <= s.maxWind * 1.2), windDisp);
+      setCondTile('cond-gusts-tile',
+        tileStatus(ev.altVals.gust <= s.maxGust, ev.altVals.gust <= s.maxGust * 1.2), gustDisp);
+
+      // Wind direction tile (arrow points the way the wind blows TO)
+      const degFrom = Math.round(ev.altVals.dir);
+      const degTo = (degFrom + 180) % 360;
+      document.getElementById('cond-dir-arrow').setAttribute('transform', `rotate(${degTo} 50 50)`);
+      const dirTile = document.getElementById('cond-dir-tile');
+      dirTile.className = 'cond-tile cond-good';
+      dirTile.title = `From ${compassCardinal(degFrom)} (${degFrom}°) → ${compassCardinal(degTo)} (${degTo}°)`;
+
+      // Precip probability / cloud / visibility
+      setCondTile('cond-precip-tile',
+        tileStatus(h.precipProb <= s.maxPrecipProb, h.precipProb <= s.maxPrecipProb + 15),
+        `${Math.round(h.precipProb)}%`);
+      setCondTile('cond-cloud-tile',
+        tileStatus(h.cloud <= s.maxCloud, h.cloud <= s.maxCloud),
+        `${Math.round(h.cloud)}%`);
+      setCondTile('cond-vis-tile',
+        tileStatus(h.visKm >= s.minVis, h.visKm >= s.minVis * 0.8),
+        fmtVisTable(h.visKm) + (isImperial()
+          ? `<span class="cond-unit">miles</span>`
+          : `<span class="cond-unit">km</span>`));
+
+      // GPS satellites + Kp
+      const whenMs = new Date(`${day.dateStr}T${String(h.hour).padStart(2, '0')}:00:00`).getTime();
+      const sats = gpsSatCounts(state.location.lat, state.location.lon, whenMs);
+      setCondTile('cond-satsvis-tile',
+        sats ? tileStatus(sats.visible >= 8, sats.visible >= 5) : 'cond-neutral',
+        sats ? String(sats.visible) : '—');
+      setCondTile('cond-satslock-tile',
+        sats ? tileStatus(sats.locked >= 7, sats.locked >= 4) : 'cond-neutral',
+        sats ? String(sats.locked) : '—');
+      if (!sats) {
+        document.getElementById('cond-satsvis-tile').title = 'Satellite element sets unavailable — counts not computed';
+        document.getElementById('cond-satslock-tile').title = 'Satellite element sets unavailable — counts not computed';
+      } else {
+        document.getElementById('cond-satsvis-tile').title = `${sats.visible} GPS satellites above 5° elevation`;
+        document.getElementById('cond-satslock-tile').title = `${sats.locked} GPS satellites above 10° elevation (typical lock mask)`;
+      }
+      const kpStatus = tileStatus(h.kp <= s.maxKp, h.kp <= s.maxKp + 1);
+      setCondTile('cond-kp-tile', kpStatus, h.kp.toFixed(1));
+    }
+
+    // =========================================================================
     // TAB & WEATHER MODEL DROPDOWN
     // =========================================================================
     function setActiveTab(tab) {
@@ -1551,16 +2246,21 @@
       const vForecast = document.getElementById('view-forecast');
       const vWind = document.getElementById('view-wind');
       const vCompass = document.getElementById('view-compass-aside');
+      const vConditions = document.getElementById('view-conditions');
 
       const nForecast = document.getElementById('nav-forecast');
       const nWind = document.getElementById('nav-wind');
       const nCompass = document.getElementById('nav-compass');
+      const nConditions = document.getElementById('nav-conditions');
 
       vForecast.classList.add('hidden');
       vWind.classList.add('hidden');
       vCompass.classList.add('hidden');
+      // Conditions uses a mobile-scoped visibility class so that it can stay
+      // permanently visible on the desktop dashboard while tab-switching on mobile.
+      vConditions.classList.add('cond-hidden-mobile');
 
-      [nForecast, nWind, nCompass].forEach(n => {
+      [nForecast, nWind, nCompass, nConditions].forEach(n => {
         n.classList.remove('text-[#65e61c]');
         n.classList.add('text-gray-400');
       });
@@ -1578,6 +2278,10 @@
         vCompass.classList.add('flex', 'flex-col');
         nCompass.classList.add('text-[#65e61c]');
         nCompass.classList.remove('text-gray-400');
+      } else if (tab === 'conditions') {
+        vConditions.classList.remove('cond-hidden-mobile');
+        nConditions.classList.add('text-[#65e61c]');
+        nConditions.classList.remove('text-gray-400');
       }
     }
 
@@ -2041,14 +2745,15 @@
       document.getElementById('set-wind-unit').value = s.windUnit;
       document.getElementById('set-alt-unit').value = s.altUnit;
       document.getElementById('set-rain-unit').value = s.rainUnit || 'level';
-      document.getElementById('set-max-wind').value = s.maxWind;
-      document.getElementById('set-max-gust').value = s.maxGust;
+      document.getElementById('set-units').value = isImperial() ? 'imperial' : 'metric';
+      document.getElementById('set-max-wind').value = thresholdToDisplay(s.maxWind, 'wind');
+      document.getElementById('set-max-gust').value = thresholdToDisplay(s.maxGust, 'wind');
       document.getElementById('set-max-precip-prob').value = s.maxPrecipProb;
       document.getElementById('set-max-cloud').value = s.maxCloud;
-      document.getElementById('set-min-vis').value = s.minVis;
+      document.getElementById('set-min-vis').value = thresholdToDisplay(s.minVis, 'vis');
       document.getElementById('set-max-kp').value = s.maxKp;
-      document.getElementById('set-min-temp').value = s.minTemp;
-      document.getElementById('set-max-temp').value = s.maxTemp;
+      document.getElementById('set-min-temp').value = thresholdToDisplay(s.minTemp, 'temp');
+      document.getElementById('set-max-temp').value = thresholdToDisplay(s.maxTemp, 'temp');
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -2059,15 +2764,16 @@
         windUnit: document.getElementById('set-wind-unit').value,
         altUnit: document.getElementById('set-alt-unit').value,
         rainUnit: document.getElementById('set-rain-unit').value,
+        units: document.getElementById('set-units').value === 'imperial' ? 'imperial' : 'metric',
         dayViewMode: state.settings.dayViewMode || 'daytime',
-        maxWind: parseFloat(document.getElementById('set-max-wind').value) || DEFAULT_SETTINGS.maxWind,
-        maxGust: parseFloat(document.getElementById('set-max-gust').value) || DEFAULT_SETTINGS.maxGust,
+        maxWind: thresholdToMetric(parseFloat(document.getElementById('set-max-wind').value) || DEFAULT_SETTINGS.maxWind, 'wind'),
+        maxGust: thresholdToMetric(parseFloat(document.getElementById('set-max-gust').value) || DEFAULT_SETTINGS.maxGust, 'wind'),
         maxPrecipProb: parseFloat(document.getElementById('set-max-precip-prob').value) || DEFAULT_SETTINGS.maxPrecipProb,
         maxCloud: parseFloat(document.getElementById('set-max-cloud').value) || DEFAULT_SETTINGS.maxCloud,
-        minVis: parseFloat(document.getElementById('set-min-vis').value) || DEFAULT_SETTINGS.minVis,
+        minVis: thresholdToMetric(parseFloat(document.getElementById('set-min-vis').value) || DEFAULT_SETTINGS.minVis, 'vis'),
         maxKp: parseFloat(document.getElementById('set-max-kp').value) || DEFAULT_SETTINGS.maxKp,
-        minTemp: parseFloat(document.getElementById('set-min-temp').value) ?? DEFAULT_SETTINGS.minTemp,
-        maxTemp: parseFloat(document.getElementById('set-max-temp').value) || DEFAULT_SETTINGS.maxTemp
+        minTemp: thresholdToMetric(parseFloat(document.getElementById('set-min-temp').value) || DEFAULT_SETTINGS.minTemp, 'temp'),
+        maxTemp: thresholdToMetric(parseFloat(document.getElementById('set-max-temp').value) || DEFAULT_SETTINGS.maxTemp, 'temp')
       };
       saveToStorage('openuaswx_settings', state.settings);
       document.getElementById('settings-modal').classList.add('hidden');
@@ -2123,6 +2829,15 @@
         renderForecastTable();
         showToast(state.settings.dayViewMode === 'daytime' ? 'Daytime hours only (06:00–20:00)' : 'Showing full 24h day');
       });
+
+      document.getElementById('btn-units-toggle').addEventListener('click', () => {
+        state.settings.units = isImperial() ? 'metric' : 'imperial';
+        saveToStorage('openuaswx_settings', state.settings);
+        renderAll();
+        showToast(isImperial()
+          ? 'US Imperial units: °F, mph, miles'
+          : `Metric units: °C, km, ${windUnitLabel(effWindUnit())}`);
+      });
       setupTimelineScrubber();
 
       document.getElementById('btn-pwa-install').addEventListener('click', async () => {
@@ -2141,6 +2856,7 @@
         try { sessionStorage.setItem('openuaswx_install_dismissed', '1'); } catch (err) {}
       });
 
+      document.getElementById('nav-conditions').addEventListener('click', () => setActiveTab('conditions'));
       document.getElementById('nav-forecast').addEventListener('click', () => setActiveTab('forecast'));
       document.getElementById('nav-wind').addEventListener('click', () => setActiveTab('wind'));
       document.getElementById('nav-compass').addEventListener('click', () => setActiveTab('compass'));
@@ -2271,6 +2987,12 @@
       window.addEventListener('resize', () => {
         initDesktopMapIfVisible();
       });
+
+      updateUnitChrome();
+      // Mobile lands on the Conditions overview; desktop shows the full dashboard.
+      if (window.innerWidth < 1024) setActiveTab('conditions');
+      // Keep the "Last update: X minutes ago" label fresh.
+      setInterval(() => { if (state.lastUpdated) renderConditions(); }, 30000);
 
       initDesktopMapIfVisible();
       fetchForecast(state.location.lat, state.location.lon, state.location.name);
