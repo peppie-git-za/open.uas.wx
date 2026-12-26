@@ -1,4 +1,4 @@
-const CACHE_NAME = 'open-uas-wx-v13';
+﻿const CACHE_NAME = 'open-uas-wx-v14';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
