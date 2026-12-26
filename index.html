@@ -946,6 +946,7 @@
           <div class="cond-tile cond-good" id="cond-cloud-tile">
             <div class="cond-tile-title">Cloud Cover</div>
             <div class="cond-tile-value" id="cond-cloud-val">—</div>
+            <div class="cond-sub" id="cond-ceiling">Ceiling: —</div>
           </div>
 
           <div class="cond-tile cond-good" id="cond-vis-tile">
@@ -1316,6 +1317,13 @@
               <label class="block text-gray-400 mb-1">Max Cloud Cover (%)</label>
               <input id="set-max-cloud" type="number" step="5" min="0" max="100" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
             </div>
+            <div class="col-span-2">
+              <div class="flex items-center justify-between gap-3">
+                <label class="block text-gray-400" for="set-min-ceiling">Min Cloud Ceiling (m AGL)</label>
+                <input id="set-min-ceiling" type="number" step="50" min="0" max="10000" class="w-28 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white text-right" />
+              </div>
+              <p class="text-[10px] text-gray-500 mt-1 leading-snug">Lowest broken/overcast cloud base. 0 disables this limit.</p>
+            </div>
             <div>
               <label class="block text-gray-400 mb-1" id="lbl-min-vis">Min Visibility (km)</label>
               <input id="set-min-vis" type="number" step="0.5" min="0.5" max="30" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-white" />
@@ -1444,6 +1452,7 @@
       maxGust: 13.5,
       maxPrecipProb: 25,
       maxCloud: 100,
+      minCeiling: 300,     // metres AGL; 0 disables the ceiling limit
       minVis: 5,
       maxKp: 5.0,
       minTemp: 0,
@@ -1976,7 +1985,7 @@
 
       const modelParam = state.weatherSource !== 'best_match' ? `&models=${state.weatherSource}` : '';
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-        `&hourly=temperature_2m,temperature_80m,temperature_120m,temperature_180m,precipitation_probability,precipitation,cloud_cover,visibility,weather_code,dew_point_2m,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,wind_direction_10m,wind_direction_80m,wind_direction_120m,wind_direction_180m,wind_gusts_10m` +
+        `&hourly=temperature_2m,temperature_80m,temperature_120m,temperature_180m,precipitation_probability,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,weather_code,dew_point_2m,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,wind_direction_10m,wind_direction_80m,wind_direction_120m,wind_direction_180m,wind_gusts_10m` +
         `&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto&forecast_days=7${modelParam}`;
 
       try {
@@ -2049,6 +2058,9 @@
           const precipProb = h.precipitation_probability?.[i] ?? 0;
           const precipMm = h.precipitation?.[i] ?? 0;
           const cloud = h.cloud_cover?.[i] ?? 20;
+          const cloudLow = h.cloud_cover_low?.[i] ?? 0;
+          const cloudMid = h.cloud_cover_mid?.[i] ?? 0;
+          const cloudHigh = h.cloud_cover_high?.[i] ?? 0;
           const visKm = +((h.visibility?.[i] ?? 24000) / 1000).toFixed(1);
           const wmoCode = h.weather_code?.[i] ?? (cloud > 70 ? 3 : 0);
           const kp = lookupKpForIso(iso, hr);
@@ -2065,6 +2077,9 @@
             precipProb,
             precipMm,
             cloud,
+            cloudLow,
+            cloudMid,
+            cloudHigh,
             visKm,
             wmoCode,
             kp
@@ -2111,6 +2126,9 @@
             precipProb: isThunderDay ? 75 : (isRainDay ? 60 : 5),
             precipMm: isThunderDay ? 3.2 : (isRainDay ? 0.8 : 0),
             cloud,
+            cloudLow: Math.round(cloud * 0.8),
+            cloudMid: Math.round(cloud * 0.4),
+            cloudHigh: Math.round(cloud * 0.4),
             visKm: 16,
             wmoCode: isThunderDay ? 95 : (isRainDay ? 61 : (cloud > 70 ? 3 : 0)),
             kp
@@ -2180,6 +2198,29 @@
       return (a + diff * t + 360) % 360;
     }
 
+    // Estimated cloud ceiling (AGL, metres): the base of the lowest broken or
+    // overcast layer (>= 50% cover in a band). Open-Meteo supplies cloud
+    // fraction per band (low < 3 km, mid 3-8 km, high > 8 km) but not layer
+    // bases, so a low layer uses the lifting-condensation-level approximation
+    // (LCL ~= 125 m per degC of temperature-dew-point spread), and mid/high
+    // layers fall back conservatively to the floor of their band. Returns null
+    // when no band is broken/overcast (no ceiling).
+    function cloudCeilingM(h) {
+      if ((h.cloudLow ?? 0) >= 50) {
+        const t = h.t2 ?? 20;
+        const td = h.dew ?? (t - 2.5);
+        const spread = Math.max(0, t - td);
+        return Math.min(3000, Math.round((125 * spread) / 10) * 10);
+      }
+      if ((h.cloudMid ?? 0) >= 50) return 3000;
+      if ((h.cloudHigh ?? 0) >= 50) return 8000;
+      return null;
+    }
+
+    function fmtCeilingM(m) {
+      return `${Math.round(m).toLocaleString('en-US')} m`;
+    }
+
     function evaluateHour(h) {
       const s = state.settings;
       const altVals = interpolateAltitudeM(h, s.forecastAltM);
@@ -2188,11 +2229,18 @@
       const okPrecipProb = h.precipProb <= s.maxPrecipProb;
       const precipInfo = formatRainDisplay(h.precipMm, h.wmoCode, effRainMode());
       const okPrecip = precipInfo.ok;
-      const okCloud = h.cloud <= s.maxCloud;
+      const ceilingM = cloudCeilingM(h);
+      const okCloudCover = h.cloud <= s.maxCloud;
+      // No broken/overcast layer (null) or a disabled limit (0) passes.
+      const okCeiling = ceilingM === null || s.minCeiling <= 0 || ceilingM >= s.minCeiling;
+      const okCloud = okCloudCover && okCeiling;
       const okVis = h.visKm >= s.minVis;
       const okKp = h.kp <= s.maxKp;
       const goodToFly = okWindGust && okTemp && okPrecipProb && okPrecip && okCloud && okVis && okKp;
-      return { altVals, okWindGust, okTemp, okPrecipProb, precipInfo, okPrecip, okCloud, okVis, okKp, goodToFly };
+      return {
+        altVals, okWindGust, okTemp, okPrecipProb, precipInfo, okPrecip,
+        okCloud, okCloudCover, okCeiling, ceilingM, okVis, okKp, goodToFly
+      };
     }
 
     function classifyDayWeather(day) {
@@ -2319,6 +2367,9 @@
         const degFrom = Math.round(ev.altVals.dir);
         const degTo = (degFrom + 180) % 360;
         const visDisp = fmtVisTable(h.visKm);
+        const cloudCellTitle = (!ev.okCeiling && ev.okCloudCover)
+          ? ` title="Ceiling ~${fmtCeilingM(ev.ceilingM)} below ${fmtCeilingM(state.settings.minCeiling)} minimum"`
+          : '';
 
         html += `
           <tr class="forecast-row ${isSelected ? 'selected-row' : ''}" data-hour="${h.hour}">
@@ -2327,7 +2378,7 @@
             <td class="${ev.okTemp ? 'cell-green' : 'cell-red'}">${Math.round(dispTemp(h.t2))}${tempUnitLabel()}</td>
             <td class="${ev.okPrecipProb ? 'cell-green' : 'cell-red'}">${Math.round(h.precipProb)}%</td>
             <td class="${ev.okPrecip ? 'cell-green' : 'cell-red'}">${ev.precipInfo.text}</td>
-            <td class="${ev.okCloud ? 'cell-green' : 'cell-red'}">${Math.round(h.cloud)}%</td>
+            <td class="${ev.okCloud ? 'cell-green' : 'cell-red'}"${cloudCellTitle}>${Math.round(h.cloud)}%</td>
             <td class="${ev.okVis ? 'cell-green' : 'cell-red'}">${visDisp}</td>
             <td class="${ev.okKp ? 'cell-green' : 'cell-red'}">${h.kp.toFixed(1)}</td>
           </tr>
@@ -2625,7 +2676,7 @@
       banner.className = `cond-banner ${ev.goodToFly ? 'cond-good' : 'cond-bad'}`;
       banner.title = ev.goodToFly
         ? 'All flight thresholds met for this hour'
-        : ['Wind/Gust', 'Temp', 'Precip Prob', 'Precip', 'Cloud', 'Visibility', 'Kp']
+        : ['Wind/Gust', 'Temp', 'Precip Prob', 'Precip', 'Cloud/Ceiling', 'Visibility', 'Kp']
             .filter((k, i) => [ev.okWindGust, ev.okTemp, ev.okPrecipProb, ev.okPrecip, ev.okCloud, ev.okVis, ev.okKp][i] === false)
             .join(', ') + ' outside thresholds';
 
@@ -2673,9 +2724,20 @@
       setCondTile('cond-precip-tile',
         tileStatus(h.precipProb <= s.maxPrecipProb, h.precipProb <= s.maxPrecipProb + 15),
         `${Math.round(h.precipProb)}%`);
-      setCondTile('cond-cloud-tile',
-        tileStatus(h.cloud <= s.maxCloud, h.cloud <= s.maxCloud),
-        `${Math.round(h.cloud)}%`);
+      // Cloud tile: cover % with estimated ceiling sub-line (matches the
+      // Temperature tile's Dew Point sub-line). Status reflects both the cloud
+      // cover limit and the minimum ceiling threshold.
+      const cloudTile = document.getElementById('cond-cloud-tile');
+      cloudTile.title = `Cloud cover ${Math.round(h.cloud)}% · ` + (ev.ceilingM === null
+        ? 'ceiling: none (no layer with ≥50% cover)'
+        : `estimated ceiling ~${fmtCeilingM(ev.ceilingM)} AGL` +
+          (s.minCeiling > 0 ? ` (min ${fmtCeilingM(s.minCeiling)})` : ''));
+      const ceilingEl = document.getElementById('cond-ceiling');
+      if (ceilingEl) {
+        ceilingEl.textContent = ev.ceilingM === null ? 'Ceiling: none' : `Ceiling: ~${fmtCeilingM(ev.ceilingM)}`;
+        ceilingEl.title = 'Estimated cloud ceiling above ground level: base of the lowest broken/overcast layer';
+      }
+      setCondTile('cond-cloud-tile', ev.okCloud ? 'cond-good' : 'cond-bad', `${Math.round(h.cloud)}%`);
       setCondTile('cond-vis-tile',
         tileStatus(h.visKm >= s.minVis, h.visKm >= s.minVis * 0.8),
         fmtVisTable(h.visKm) + (isImperial()
@@ -3215,6 +3277,7 @@
       document.getElementById('set-max-gust').value = thresholdToDisplay(s.maxGust, 'wind');
       document.getElementById('set-max-precip-prob').value = s.maxPrecipProb;
       document.getElementById('set-max-cloud').value = s.maxCloud;
+      document.getElementById('set-min-ceiling').value = s.minCeiling ?? DEFAULT_SETTINGS.minCeiling;
       document.getElementById('set-min-vis').value = thresholdToDisplay(s.minVis, 'vis');
       document.getElementById('set-max-kp').value = s.maxKp;
       document.getElementById('set-min-temp').value = thresholdToDisplay(s.minTemp, 'temp');
@@ -3224,6 +3287,7 @@
 
     function saveSettingsFromModal() {
       const altInput = parseInt(document.getElementById('set-forecast-alt').value, 10);
+      const ceilInput = parseFloat(document.getElementById('set-min-ceiling').value);
       state.settings = {
         forecastAltM: (!isNaN(altInput) && altInput >= 0 && altInput <= 915) ? altInput : DEFAULT_SETTINGS.forecastAltM,
         windUnit: document.getElementById('set-wind-unit').value,
@@ -3237,6 +3301,8 @@
         maxGust: thresholdToMetric(parseFloat(document.getElementById('set-max-gust').value) || DEFAULT_SETTINGS.maxGust, 'wind'),
         maxPrecipProb: parseFloat(document.getElementById('set-max-precip-prob').value) || DEFAULT_SETTINGS.maxPrecipProb,
         maxCloud: parseFloat(document.getElementById('set-max-cloud').value) || DEFAULT_SETTINGS.maxCloud,
+        // 0 is a valid value here (ceiling limit off), unlike the other || defaults.
+        minCeiling: Number.isFinite(ceilInput) && ceilInput >= 0 ? Math.min(10000, ceilInput) : DEFAULT_SETTINGS.minCeiling,
         minVis: thresholdToMetric(parseFloat(document.getElementById('set-min-vis').value) || DEFAULT_SETTINGS.minVis, 'vis'),
         maxKp: parseFloat(document.getElementById('set-max-kp').value) || DEFAULT_SETTINGS.maxKp,
         minTemp: thresholdToMetric(parseFloat(document.getElementById('set-min-temp').value) || DEFAULT_SETTINGS.minTemp, 'temp'),
