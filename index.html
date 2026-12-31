@@ -2282,29 +2282,45 @@
     }
 
     function classifyDayWeather(day) {
-      const daytime = day.hours.slice(6, 21);
-      const oneThird = daytime.length / 3;
-      let thunderCount = 0;
-      let rainCount = 0;
-      let windCount = 0;
-      let cloudCount = 0;
+      // Summarise the daytime hours (06:00-20:00). A sunny morning with a
+      // burst of late rain/storms gets its own "late-day" icon instead of
+      // painting the whole day as a gloomy rain or thunder day.
+      const daytime = day.hours.slice(6, 21).map(h => ({ h, ev: evaluateHour(h) }));
+      const early = daytime.filter(x => x.h.hour < 14);
+      const late = daytime.filter(x => x.h.hour >= 14);
 
-      for (const h of daytime) {
-        const ev = evaluateHour(h);
-        if (h.wmoCode >= 95) thunderCount++;
-        if (!ev.okPrecip || !ev.okPrecipProb || h.wmoCode >= 51) rainCount++;
-        if (!ev.okWindGust) windCount++;
-        if (!ev.okCloud || h.cloud > 68) cloudCount++;
-      }
+      const isThunder = ({ h }) => h.wmoCode >= 95;
+      const isRain = ({ h, ev }) => !ev.okPrecip || !ev.okPrecipProb || h.wmoCode >= 51;
+      const isWind = ({ ev }) => !ev.okWindGust;
+      const isCloud = ({ h, ev }) => !ev.okCloud || h.cloud > 68;
 
-      if (thunderCount > oneThird) return 'thunder';
-      if (rainCount > oneThird) return 'rain';
-      if (windCount > oneThird) return 'windy';
-      if (cloudCount > oneThird) return 'cloudy';
+      const count = (list, fn) => list.filter(fn).length;
+      // An all-day label needs >40% of daytime hours AND at least three in the
+      // morning/early afternoon, so a late-only burst is not misclassified.
+      const allDay = (fn) => count(daytime, fn) > daytime.length * 0.4 && count(early, fn) >= 3;
+      const lateOnly = (fn) => count(late, fn) >= 2 && count(early, fn) <= 2 && count(late, fn) > count(early, fn);
+
+      if (allDay(isThunder)) return 'thunder';
+      if (allDay(isRain)) return 'rain';
+      if (lateOnly(isThunder)) return 'late_storms';
+      if (lateOnly(isRain)) return 'late_showers';
+      if (allDay(isWind)) return 'windy';
+      if (allDay(isCloud)) return 'cloudy';
       return 'clear';
     }
 
     function getDayWeatherIconSvg(cond) {
+      if (cond === 'late_storms' || cond === 'late_showers') {
+        const tail = cond === 'late_storms'
+          ? `<polygon points="14.5,15 11.8,19 13.8,19 12.8,22.5 16,17.8 14,17.8" fill="#facc15" class="anim-thunder"/>`
+          : `<path d="M12.5 19.5l-1 3M16.5 19.5l-1 3" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" class="anim-rain-1"/>`;
+        return `<svg width="14" height="14" viewBox="0 0 24 24" class="inline-block" fill="none">
+          <circle cx="8" cy="7.5" r="3.1" fill="#facc15" fill-opacity="0.35" stroke="#facc15" stroke-width="1.8"/>
+          <path d="M8 3.1V1.7M4.89 4.39L3.9 3.4M3.6 7.5H2.2M4.89 10.61L3.9 11.6" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M10.5 18h7.6a3.1 3.1 0 0 0 .3-6.2 4.7 4.7 0 0 0-8.7-1 2.9 2.9 0 0 0 .8 7.2Z" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+          ${tail}
+        </svg>`;
+      }
       if (cond === 'thunder') {
         return `<svg width="14" height="14" viewBox="0 0 24 24" class="inline-block anim-thunder" fill="none">
           <path d="M6 14a4 4 0 0 1-.8-7.9A5.5 5.5 0 0 1 16 5a4.5 4.5 0 0 1 2 8.5" stroke="#c084fc" stroke-width="2" stroke-linecap="round"/>
@@ -2575,14 +2591,20 @@
         const themeMap = {
           thunder: isActive ? 'bg-purple-950 border-purple-400 text-white' : 'bg-purple-950/50 border-purple-800 text-purple-200 hover:bg-purple-900/60',
           rain: isActive ? 'bg-sky-950 border-sky-400 text-white' : 'bg-sky-950/50 border-sky-800 text-sky-200 hover:bg-sky-900/60',
+          late_storms: isActive ? 'bg-amber-950/90 border-amber-400 text-white' : 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60',
+          late_showers: isActive ? 'bg-amber-950/90 border-amber-400 text-white' : 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60',
           windy: isActive ? 'bg-red-950 border-red-400 text-white' : 'bg-red-950/50 border-red-800 text-red-200 hover:bg-red-900/60',
           cloudy: isActive ? 'bg-zinc-800 border-gray-300 text-white' : 'bg-zinc-900 border-zinc-700 text-gray-300 hover:bg-zinc-800',
           clear: isActive ? 'bg-[color:var(--c-good-dark)] border-white text-white' : 'bg-[var(--surface-2)] border-zinc-800 text-gray-300 hover:bg-zinc-800'
         };
+        const condLabels = {
+          late_storms: 'Late-day storms',
+          late_showers: 'Late-day showers'
+        };
 
         const cls = `py-1 px-0.5 rounded text-[11px] font-medium text-center transition border flex flex-col items-center justify-center gap-0.5 ${themeMap[cond]} ${isActive ? 'font-bold ring-1 ring-white/40' : ''}`;
 
-        html += `<button class="${cls}" data-day="${idx}" title="${shortName}: ${cond}">
+        html += `<button class="${cls}" data-day="${idx}" title="${shortName}: ${condLabels[cond] || cond}">
           <span>${shortName}</span>
           <span class="leading-none">${iconSvg}</span>
         </button>`;
