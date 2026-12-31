@@ -2288,36 +2288,35 @@
     }
 
     function classifyDayWeather(day) {
-      // Summarise the daytime hours (06:00-20:00). A sunny morning with a
-      // burst of late rain/storms gets its own "late-day" icon instead of
-      // painting the whole day as a gloomy rain or thunder day.
+      // Summarise the 15 daytime hours (06:00-20:00). Mostly sunny days with
+      // a short shower or storm get the sun+cloud icon regardless of when it
+      // happens; only a day that is wet/stormy for most of the daylight gets
+      // the full rain or thunder icon.
       const daytime = day.hours.slice(6, 21).map(h => ({ h, ev: evaluateHour(h) }));
-      const early = daytime.filter(x => x.h.hour < 14);
-      const late = daytime.filter(x => x.h.hour >= 14);
 
       const isThunder = ({ h }) => h.wmoCode >= 95;
       const isRain = ({ h, ev }) => !ev.okPrecip || !ev.okPrecipProb || h.wmoCode >= 51;
       const isWind = ({ ev }) => !ev.okWindGust;
       const isCloud = ({ h, ev }) => !ev.okCloud || h.cloud > 68;
 
-      const count = (list, fn) => list.filter(fn).length;
-      // An all-day label needs >40% of daytime hours AND at least three in the
-      // morning/early afternoon, so a late-only burst is not misclassified.
-      const allDay = (fn) => count(daytime, fn) > daytime.length * 0.4 && count(early, fn) >= 3;
-      const lateOnly = (fn) => count(late, fn) >= 2 && count(early, fn) <= 2 && count(late, fn) > count(early, fn);
+      const count = (fn) => daytime.filter(fn).length;
+      const thunderN = count(isThunder);
+      const rainN = count(isRain);
+      const dryN = count(x => !isRain(x) && !isThunder(x));
+      const total = daytime.length;
 
-      if (allDay(isThunder)) return 'thunder';
-      if (allDay(isRain)) return 'rain';
-      if (lateOnly(isThunder)) return 'late_storms';
-      if (lateOnly(isRain)) return 'late_showers';
-      if (allDay(isWind)) return 'windy';
-      if (allDay(isCloud)) return 'cloudy';
+      if (thunderN >= total * 0.45) return 'thunder';
+      if (rainN >= total * 0.5) return 'rain';
+      if (dryN >= total * 0.4 && thunderN >= 1) return 'mostly_storms';
+      if (dryN >= total * 0.4 && rainN >= 2) return 'mostly_showers';
+      if (count(isWind) > total * 0.45) return 'windy';
+      if (count(isCloud) > total * 0.45) return 'cloudy';
       return 'clear';
     }
 
     function getDayWeatherIconSvg(cond) {
-      if (cond === 'late_storms' || cond === 'late_showers') {
-        const tail = cond === 'late_storms'
+      if (cond === 'mostly_storms' || cond === 'mostly_showers') {
+        const tail = cond === 'mostly_storms'
           ? `<polygon points="14.5,15 11.8,19 13.8,19 12.8,22.5 16,17.8 14,17.8" fill="#facc15" class="anim-thunder"/>`
           : `<path d="M12.5 19.5l-1 3M16.5 19.5l-1 3" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" class="anim-rain-1"/>`;
         return `<svg width="16" height="16" viewBox="0 0 24 24" class="inline-block" fill="none">
@@ -2583,6 +2582,36 @@
       }
     }
 
+    // Day pill colour follows the daytime high temperature (blue -> green ->
+    // amber -> red); the icon carries the weather, so the two stay independent.
+    function dayTempPillStyle(tempC, isActive) {
+      const stops = [
+        { t: 0, h: 210 }, { t: 12, h: 175 }, { t: 20, h: 120 },
+        { t: 26, h: 45 }, { t: 34, h: 12 }, { t: 40, h: 0 }
+      ];
+      let hue = 210;
+      for (let i = 1; i < stops.length; i++) {
+        if (tempC <= stops[i].t) {
+          const p = Math.max(0, Math.min(1, (tempC - stops[i - 1].t) / (stops[i].t - stops[i - 1].t)));
+          hue = stops[i - 1].h + (stops[i].h - stops[i - 1].h) * p;
+          break;
+        }
+        hue = stops[stops.length - 1].h;
+      }
+      const h = Math.round(hue);
+      const light = state.settings.theme === 'light';
+      const bg = light
+        ? `hsla(${h}, 75%, ${isActive ? 46 : 88}%, 1)`
+        : `hsla(${h}, 72%, ${isActive ? 22 : 13}%, ${isActive ? 0.95 : 0.72})`;
+      const border = light
+        ? `hsla(${h}, 70%, ${isActive ? 34 : 62}%, 1)`
+        : `hsla(${h}, 85%, ${isActive ? 68 : 50}%, ${isActive ? 1 : 0.7})`;
+      const text = light
+        ? (isActive ? '#ffffff' : `hsl(${h}, 70%, 22%)`)
+        : (isActive ? '#ffffff' : `hsl(${h}, 80%, 82%)`);
+      return `background:${bg};border-color:${border};color:${text}`;
+    }
+
     function renderDayPills() {
       const container = document.getElementById('day-pills');
       let html = '';
@@ -2593,24 +2622,16 @@
         const cond = classifyDayWeather(d);
         const iconSvg = getDayWeatherIconSvg(cond);
         const isActive = idx === state.selectedDayIdx;
-
-        const themeMap = {
-          thunder: isActive ? 'bg-purple-950 border-purple-400 text-white' : 'bg-purple-950/50 border-purple-800 text-purple-200 hover:bg-purple-900/60',
-          rain: isActive ? 'bg-sky-950 border-sky-400 text-white' : 'bg-sky-950/50 border-sky-800 text-sky-200 hover:bg-sky-900/60',
-          late_storms: isActive ? 'bg-amber-950/90 border-amber-400 text-white' : 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60',
-          late_showers: isActive ? 'bg-amber-950/90 border-amber-400 text-white' : 'bg-amber-950/50 border-amber-800 text-amber-200 hover:bg-amber-900/60',
-          windy: isActive ? 'bg-red-950 border-red-400 text-white' : 'bg-red-950/50 border-red-800 text-red-200 hover:bg-red-900/60',
-          cloudy: isActive ? 'bg-zinc-800 border-gray-300 text-white' : 'bg-zinc-900 border-zinc-700 text-gray-300 hover:bg-zinc-800',
-          clear: isActive ? 'bg-[color:var(--c-good-dark)] border-white text-white' : 'bg-[var(--surface-2)] border-zinc-800 text-gray-300 hover:bg-zinc-800'
-        };
+        const maxTempC = Math.max(...d.hours.slice(6, 21).map(h => h.t2));
         const condLabels = {
-          late_storms: 'Late-day storms',
-          late_showers: 'Late-day showers'
+          mostly_storms: 'Mostly sunny, brief storms',
+          mostly_showers: 'Mostly sunny, brief showers'
         };
 
-        const cls = `py-1.5 px-0.5 rounded text-[11px] font-medium text-center transition border flex flex-row items-center justify-center gap-1 ${themeMap[cond]} ${isActive ? 'font-bold ring-1 ring-white/40' : ''}`;
+        const cls = `py-1.5 px-0.5 rounded text-[11px] font-medium text-center transition border flex flex-row items-center justify-center gap-1 ${isActive ? 'font-bold ring-1 ring-white/40' : ''}`;
+        const style = dayTempPillStyle(maxTempC, isActive);
 
-        html += `<button class="${cls}" data-day="${idx}" title="${shortName}: ${condLabels[cond] || cond}">
+        html += `<button class="${cls}" style="${style}" data-day="${idx}" title="${shortName}: ${Math.round(dispTemp(maxTempC))}${tempUnitLabel()} max · ${condLabels[cond] || cond}">
           <span>${shortName}</span>
           <span class="leading-none">${iconSvg}</span>
         </button>`;

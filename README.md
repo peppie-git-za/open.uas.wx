@@ -19,7 +19,7 @@
 - **Desktop:** the same views form a dashboard — a full-width Conditions row and Forecast table beside the Altitude wind profile and the Map / Compass column. **Thresholds** opens Settings from the top bar.
 - **Top bar controls:** **Day / Whole Day** toggle (defaults to daytime 06:00–20:00), **°C / °F** units toggle, **weather model selector** (Auto, ECMWF, GFS, ICON), **Thresholds** (desktop), **GitHub repo link**, and **Refresh**.
 - **Location row:** search by place name or `lat, lon`, use the **GPS** button for your current position, or tap the **star** to save/rename/remove a favourite. A source/live indicator and coordinates sit underneath.
-- **Bottom bar:** a 24-hour **timeline scrubber** shaded by flyability, a **reset-to-now** button, and **seven day pills** with a weather classification (clear, cloudy, windy, late-day showers/storms, rain, thunder).
+- **Bottom bar:** a 24-hour **timeline scrubber** shaded by flyability, a **reset-to-now** button, and **seven day pills** with a weather icon (next to the day name) and a temperature-linked colour (blue → green → amber → red by daytime high).
 
 ### Conditions overview
 The mobile landing tab (and full-width row on desktop) answers "can I fly this hour?" with a **Good To Fly / Not Good To Fly** banner and 12 tiles:
@@ -53,7 +53,7 @@ The value is prefixed with `~` and is an estimate, not a ceilometer reading. Whe
 - Cells turn green or red against your thresholds—including the **Cloud** cell when the estimated ceiling fails even though cloud cover itself is under the limit (hover for the reason).
 - **Day / Whole Day toggle** in the top bar (defaults to daytime 06:00–20:00).
 - **Timeline scrubber** with 24 hourly segments shaded green/red for flyability, a current-time marker, and a reset-to-now button.
-- **Seven day pills** with a quick weather classification (clear, cloudy, windy, late-day showers/storms, rain, thunder) so you can scan the week at a glance. A sunny morning with a burst of late rain or storms gets its own amber icon rather than being painted as an all-day rainy or stormy day.
+- **Seven day pills** with a weather icon (clear, cloudy, windy, mostly sunny with brief showers/storms, rain, thunder) and a background colour tied to the daytime high temperature, so you can scan the week's weather and warmth at a glance. Mostly sunny days with a short shower or storm get the sun+cloud icon instead of being painted as an all-day rainy or stormy day.
 
 ### Altitude wind profile
 Because weather models only publish winds at a few fixed heights, `open.uas.wx` interpolates and extrapolates a full profile for your selected hour:
