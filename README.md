@@ -53,7 +53,7 @@ The value is prefixed with `~` and is an estimate, not a ceilometer reading. Whe
 - Cells turn green or red against your thresholds—including the **Cloud** cell when the estimated ceiling fails even though cloud cover itself is under the limit (hover for the reason).
 - **Day / Whole Day toggle** in the top bar (defaults to daytime 06:00–20:00).
 - **Timeline scrubber** with 24 hourly segments shaded green/red for flyability, a current-time marker, and a reset-to-now button.
-- **Seven day pills** with a weather icon (clear, cloudy, windy, mostly sunny with brief showers/storms, rain, thunder) and a background colour tied to the daytime high temperature, so you can scan the week's weather and warmth at a glance. Mostly sunny days with a short shower or storm get the sun+cloud icon instead of being painted as an all-day rainy or stormy day.
+- **Seven day pills** with a weather icon (clear, partly cloudy, cloudy, windy, fog, snow, sleet/hail, mostly sunny with brief showers/storms, rain, thunder) and a background colour tied to the daytime high temperature, so you can scan the week's weather and warmth at a glance. Mostly sunny days with a short shower or storm get the sun+cloud icon instead of being painted as an all-day rainy or stormy day.
 
 ### Altitude wind profile
 Because weather models only publish winds at a few fixed heights, `open.uas.wx` interpolates and extrapolates a full profile for your selected hour:
