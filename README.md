@@ -160,9 +160,6 @@ Switch feeds at any time from the top-bar model selector:
 | **ECMWF** | `ecmwf_ifs025` | European Centre for Medium-Range Weather Forecasts IFS |
 | **GFS** | `gfs_seamless` | NOAA Global Forecast System |
 | **ICON** | `icon_seamless` | DWD (German Weather Service) ICON |
-| **Google** | `google_weathernext3_ensemble_mean` | Google DeepMind WeatherNext 3 ensemble mean (hourly, global) |
-
-Google WeatherNext 3 does not supply precipitation probability, visibility, 180 m winds, or gusts. When those fields are null, the app derives precipitation probability and visibility from the reported precipitation/WMO code and cloud cover, and falls back to the standard wind/gust extrapolation—so all tiles and thresholds still work.
 
 ### Altitude interpolation & gusts
 1. **10 m to 180 m:** wind speed and temperature are linearly interpolated between model levels (10 ↔ 80 ↔ 120 ↔ 180 m). Wind direction uses shortest-arc angular interpolation, so it never jumps the wrong way across 360°/0°.
