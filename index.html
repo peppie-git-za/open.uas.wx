@@ -837,6 +837,9 @@
             <button data-source="icon_seamless" class="model-opt w-full text-left px-3 py-2 text-xs text-gray-200 hover:bg-zinc-800 flex items-center justify-between border-t border-zinc-800/60">
               <span>ICON</span><span></span>
             </button>
+            <button data-source="google_weathernext3_ensemble_mean" title="Google WeatherNext 3" class="model-opt w-full text-left px-3 py-2 text-xs text-gray-200 hover:bg-zinc-800 flex items-center justify-between border-t border-zinc-800/60">
+              <span>Google</span><span></span>
+            </button>
           </div>
         </div>
 
@@ -1507,7 +1510,8 @@
       best_match: 'Auto',
       ecmwf_ifs025: 'ECMWF',
       gfs_seamless: 'GFS',
-      icon_seamless: 'ICON'
+      icon_seamless: 'ICON',
+      google_weathernext3_ensemble_mean: 'Google'
     };
 
     const ALTITUDES_STANDARD_M = [305, 230, 150, 120, 90, 75, 60, 45, 30, 23, 15, 0];
@@ -2070,6 +2074,29 @@
       }
     }
 
+    // Some models (e.g. Google WeatherNext 3) omit probability, visibility and
+    // gusts. Derive sensible values from the fields they do supply so the
+    // thresholds and tiles still work rather than reading as dry/clear.
+    function estimatePrecipProb(mm, wmoCode) {
+      if (wmoCode >= 95) return 85;
+      if (wmoCode >= 80 && wmoCode <= 82) return 65;
+      if (wmoCode >= 71 && wmoCode <= 86) return 60;
+      if (wmoCode >= 61 && wmoCode <= 67) return 70;
+      if (wmoCode >= 51 && wmoCode <= 57) return 45;
+      if (mm > 0.2) return Math.min(85, Math.round(35 + mm * 20));
+      return 0;
+    }
+
+    function estimateVisibilityM(mm, wmoCode, cloud) {
+      if (wmoCode === 45 || wmoCode === 48) return 800;
+      if (wmoCode >= 95) return 3000;
+      if (wmoCode >= 71 && wmoCode <= 77) return 2500;
+      if (wmoCode >= 61 && wmoCode <= 67) return mm > 1.5 ? 4000 : 8000;
+      if (wmoCode >= 51 && wmoCode <= 57) return 10000;
+      if (cloud >= 95) return 12000;
+      return 24000;
+    }
+
     function buildDaysFromOpenMeteo(h) {
       const days = [];
       for (let d = 0; d < 7; d++) {
@@ -2099,14 +2126,14 @@
           const g10 = h.wind_gusts_10m?.[i] ?? w10 * 1.45;
           const gustRatio = w10 > 0.3 ? Math.max(1.15, Math.min(2.1, g10 / w10)) : 1.35;
 
-          const precipProb = h.precipitation_probability?.[i] ?? 0;
           const precipMm = h.precipitation?.[i] ?? 0;
           const cloud = h.cloud_cover?.[i] ?? 20;
           const cloudLow = h.cloud_cover_low?.[i] ?? 0;
           const cloudMid = h.cloud_cover_mid?.[i] ?? 0;
           const cloudHigh = h.cloud_cover_high?.[i] ?? 0;
-          const visKm = +((h.visibility?.[i] ?? 24000) / 1000).toFixed(1);
           const wmoCode = h.weather_code?.[i] ?? (cloud > 70 ? 3 : 0);
+          const precipProb = h.precipitation_probability?.[i] ?? estimatePrecipProb(precipMm, wmoCode);
+          const visKm = +((h.visibility?.[i] ?? estimateVisibilityM(precipMm, wmoCode, cloud)) / 1000).toFixed(1);
           const kp = lookupKpForIso(iso, hr);
 
           hours.push({
@@ -2139,7 +2166,8 @@
       const now = new Date();
       const sourceBias = state.weatherSource === 'ecmwf_ifs025' ? 0.4 :
                          state.weatherSource === 'gfs_seamless' ? -0.3 :
-                         state.weatherSource === 'icon_seamless' ? 0.2 : 0;
+                         state.weatherSource === 'icon_seamless' ? 0.2 :
+                         state.weatherSource === 'google_weathernext3_ensemble_mean' ? 0.1 : 0;
       for (let d = 0; d < 7; d++) {
         const dt = new Date(now);
         dt.setDate(now.getDate() + d);
